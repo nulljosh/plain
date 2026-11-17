@@ -35,3 +35,13 @@
 
 ## Ingested 2026-11-13
 - [ ] Note was the title only ("Plaintxt"), written in a run of App Review status checks. Report its review status. Last known (2026-11-08): iOS 1.1.0 in on its last try. Could not re-pull today: the asc API is blocked by an unaccepted Apple agreement (see vault blocked-on-joshua.md).
+
+## Ingested 2026-11-16
+- [ ] (Note "Plain") Check the Plaintxt project. Fix the name: just "plain" or something similar. Why does the iOS counterpart keep getting rejected by Apple? Plus QA, a perfect UI and a /mobbin pass.
+- [ ] (Plain, Mac) Better error handling and testing with local models: check what models the user has and how much storage they have, and suggest a default/basic model setup. Screenshot shows the Agent pane answering "test 123" with "Model not found. ollama pull qwen2.5-coder:1.5b-base" (notes/attachments/2026-11-16/22068-1.png).
+- [ ] (Plain, Mac) Agent chat does not send on Enter, only when clicking the send button. Fix this.
+- [ ] (Plain, Mac) Command-S activates but does not create the file: it stays Untitled, no file is made.
+- [ ] (Plain, Mac) Color/syntax recognition automatically, before the user even saves: recognize it once the user starts typing, whether plain text, markdown or code.
+- [ ] (Plain, Mac) App needs a simpler name (plain). Mac App Store needs more screenshots, and a /mobbin pass.
+- [ ] (Plain, Mac) Bottom console/terminal hidden by default, same with the side panel; both enable-able with shortcuts or hotkeys.
+- [ ] (Plain, Mac) The Mac app does not close when clicking the red X. Needs lots of QA: it gets a memory leak and freezes.
