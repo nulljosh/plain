@@ -8,6 +8,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
     func applicationDidBecomeActive(_ notification: Notification) { Config.load() }
+    // The red X on the last window quits, as Joshua expects (issue 26), instead of leaving an app with no window.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 #endif
 
