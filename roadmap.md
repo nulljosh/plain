@@ -45,3 +45,6 @@
 - [ ] (Plain, Mac) App needs a simpler name (plain). Mac App Store needs more screenshots, and a /mobbin pass.
 - [ ] (Plain, Mac) Bottom console/terminal hidden by default, same with the side panel; both enable-able with shortcuts or hotkeys.
 - [ ] (Plain, Mac) The Mac app does not close when clicking the red X. Needs lots of QA: it gets a memory leak and freezes.
+
+## Ingested 2026-11-18
+- [ ] ? (Note was title only; question: what's needed here?)
