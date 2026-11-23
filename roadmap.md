@@ -48,3 +48,13 @@
 
 ## Ingested 2026-11-18
 - [ ] ? (Note was title only; question: what's needed here?)
+
+## Ingested 2026-11-23
+
+- [ ] **Plain**: Get a domain
+  - Fix name on appp store
+  - Resolve iOS resolution lol
+  - Landing page hero background needs to match Keyrate / Plank with text editor theme.
+  - We need a TUI too.
+  - GitHub repo needs name fix.
+  - Readme is too wordy/spammy.
