@@ -251,6 +251,16 @@ final class MarkdownPreviewTests: XCTestCase {
     }
     func testNeverChangesInput() { let t = "# x\n- y"; _ = MarkdownPreview.blocks(t); XCTAssertEqual(t, "# x\n- y") }
 
+    func testPairs() {
+        XCTAssertEqual(Pairs.closer(for: "(", prev: "f", next: nil), ")")
+        XCTAssertEqual(Pairs.closer(for: "{", prev: " ", next: "\n"), "}")
+        XCTAssertNil(Pairs.closer(for: "(", prev: nil, next: "x"))        // before a word: no pair
+        XCTAssertNil(Pairs.closer(for: "'", prev: "t", next: nil))        // it's
+        XCTAssertEqual(Pairs.closer(for: "\"", prev: "=", next: nil), "\"")
+        XCTAssertNil(Pairs.closer(for: "a", prev: nil, next: nil))
+        XCTAssertTrue(Pairs.stepsOver(")", next: ")"))
+        XCTAssertFalse(Pairs.stepsOver(")", next: "x"))
+    }
     func testThemes() {
         XCTAssertEqual(Config.themes.first?.name, "Plain")
         for t in Config.themes {

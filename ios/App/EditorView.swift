@@ -243,7 +243,7 @@ struct EditorView: View {
     private var macEditor: some View {
             TextEditor(text: $text, selection: $selection)
                 // Colour lives in the view; the document stays a String.
-                .onChange(of: text) { if String(text.characters) != document.text { document.text = String(text.characters); recolorSoon() } }
+                .onChange(of: text) { if String(text.characters) != document.text { autoPair(); document.text = String(text.characters); recolorSoon() } }
                 .onChange(of: document.text) { if String(text.characters) != document.text { text = AttributedString(document.text); recolor() } }  // undo, revert, iCloud
                 .onChange(of: fontSize) { recolor() }
                 .onChange(of: monospaced) { recolor() }

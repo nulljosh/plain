@@ -124,6 +124,19 @@ struct CodeEditor: UIViewRepresentable {
         var styleKey = ""
         init(_ p: CodeEditor) { parent = p }
 
+        /// Auto-close brackets and quotes in code; typing a closer before the same closer steps over it.
+        func textView(_ tv: UITextView, shouldChangeTextIn range: NSRange, replacementText s: String) -> Bool {
+            guard parent.type.kind == .code, range.length == 0, s.count == 1, let c = s.first, tv.markedTextRange == nil else { return true }
+            let ns = tv.text as NSString
+            let next = range.location < ns.length ? Character(ns.substring(with: NSRange(location: range.location, length: 1))) : nil
+            let prev = range.location > 0 ? Character(ns.substring(with: NSRange(location: range.location - 1, length: 1))) : nil
+            if Pairs.stepsOver(c, next: next) { tv.selectedRange = NSRange(location: range.location + 1, length: 0); return false }
+            guard let close = Pairs.closer(for: c, prev: prev, next: next) else { return true }
+            tv.insertText(String(c) + String(close))   // one undoable edit, delegate fires textViewDidChange
+            tv.selectedRange = NSRange(location: range.location + 1, length: 0)
+            return false
+        }
+
         func textViewDidChange(_ tv: UITextView) {
             parent.text = tv.text
             if tv.markedTextRange == nil { restyle(tv, parent: parent) }

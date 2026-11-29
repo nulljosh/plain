@@ -15,7 +15,7 @@ From the App Store screens of Runestone, Textastic, Drafts, iA Writer, Bear, Kod
 | Caret position (Ln, Col) in the footer | Runestone, Textastic, CotEditor | S | Done 2.2.0 |
 | Undo and redo in the iOS key row | Runestone, Drafts, Textastic | S | Done 2.4.0 |
 | Line numbers on by default for code | Runestone, Textastic, Kodex | S | Done 2.4.0 |
-| Auto-close brackets and quotes | Runestone, Textastic, Kodex | M | |
+| Auto-close brackets and quotes | Runestone, Textastic, Kodex | M | Done 2.8.0 |
 | Highlight the current line on the Mac | Runestone, CotEditor, BBEdit | S | |
 | Themes: a few named colour sets, light and dark | Textastic, Drafts, Runestone, iA Writer | M | Done 2.7.0 |
 | Regex in Find in Folder, and on iPad | Textastic, BBEdit | M | Done 2.6.0 (Mac; iPad has no folder yet) |

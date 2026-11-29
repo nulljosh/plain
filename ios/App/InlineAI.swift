@@ -122,6 +122,31 @@ extension EditorView {
     }
 
     #if os(macOS)
+    /// One character was just typed at the caret: pair an opener, or step over a closer. Mac's TextEditor has no
+    /// delegate to ask first, so this fixes up the text right after the keystroke, against the document's old text.
+    func autoPair() {
+        // The selection hasn't caught up when this runs, so find the typed character by diffing old and new text.
+        guard type.kind == .code else { return }
+        let new = Array(text.characters), old = Array(document.text)
+        guard new.count == old.count + 1 else { return }
+        var p = 0
+        while p < old.count && old[p] == new[p] { p += 1 }
+        guard Array(new[(p + 1)...]) == Array(old[p...]) else { return }   // one character inserted at p, nothing else
+        let typed = new[p], next: Character? = p + 1 < new.count ? new[p + 1] : nil, prev: Character? = p > 0 ? new[p - 1] : nil
+        let c = text.characters
+        let at = c.index(c.startIndex, offsetBy: p), after = c.index(after: at)
+        if Pairs.stepsOver(typed, next: next) {
+            text.removeSubrange(at..<after)   // drop the typed closer; the caret goes past the one already there
+            let j = text.characters.index(text.startIndex, offsetBy: p + 1)
+            selection = AttributedTextSelection(range: j..<j)
+            return
+        }
+        guard let close = Pairs.closer(for: typed, prev: prev, next: next) else { return }
+        text.insert(AttributedString(String(close)), at: after)
+        let caret = text.characters.index(text.startIndex, offsetBy: p + 1)
+        selection = AttributedTextSelection(range: caret..<caret)
+    }
+
     /// The caret's line, newline excluded.
     static func lineRange(_ t: AttributedString, at i: AttributedString.Index) -> Range<AttributedString.Index> {
         let c = t.characters

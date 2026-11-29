@@ -54,3 +54,20 @@ enum Caret {
         return "Ln \(line), Col \(col)"
     }
 }
+
+/// Auto-closing brackets and quotes in code, as Runestone, Textastic and Kodex do.
+enum Pairs {
+    static let open: [Character: Character] = ["(": ")", "[": "]", "{": "}", "\"": "\"", "'": "'", "`": "`"]
+
+    /// The closer to add after typing `c`, or nil. Pairs only before whitespace, the end or a closing bracket;
+    /// a quote never pairs after a letter, digit or the same quote (it's, "a"").
+    static func closer(for c: Character, prev: Character?, next: Character?) -> Character? {
+        guard let close = open[c] else { return nil }
+        if let n = next, !(n.isWhitespace || ")]}".contains(n)) { return nil }
+        if c == close, let p = prev, p.isLetter || p.isNumber || p == c { return nil }
+        return close
+    }
+
+    /// Typing a closer right before the same closer steps over it instead of doubling it.
+    static func stepsOver(_ c: Character, next: Character?) -> Bool { next == c && ")]}\"'`".contains(c) }
+}
