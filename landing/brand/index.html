@@ -12,8 +12,8 @@
 @import url("tokens.css");
 /* written by make_brand_page.py; white paper in light mode, the shared tokens in dark */
 @media (prefers-color-scheme: light) { :root { --color-bg: #fff; --color-bg2: #f5f5f7; --color-hairline: #e5e5ea; } }
-:root { --a: #a8142e; --a-light: #e8445a; --a-deep: #a8142e; --a-solid: #a8142e; --a-link: #a8142e; --ink: var(--color-text, #1d1d1f); --paper: var(--color-bg, #fff); --surface: var(--color-bg2, #f5f5f7); --line: var(--color-hairline, #e5e5ea); --sub: var(--color-secondary, rgba(0,0,0,.64)); }
-@media (prefers-color-scheme: dark) { :root { --a-link: #e8445a; } }
+:root { --a: #1660e8; --a-light: #3a3f47; --a-deep: #121418; --a-solid: #16181b; --a-link: #1660e8; --ink: var(--color-text, #1d1d1f); --paper: var(--color-bg, #fff); --surface: var(--color-bg2, #f5f5f7); --line: var(--color-hairline, #e5e5ea); --sub: var(--color-secondary, rgba(0,0,0,.64)); }
+@media (prefers-color-scheme: dark) { :root { --a-link: #5a9cff; } }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 17px; line-height: 24px; color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
 a { color: var(--a-link); }
@@ -94,12 +94,12 @@ footer { padding: 48px 0; text-align: center; font-size: 13px; color: var(--sub)
   <section aria-labelledby="colour-h">
     <p class="label">Colour</p>
     <h2 id="colour-h">One colour, and paper</h2>
-    <p class="intro">The accent is the only colour Plaintxt owns. It marks actions, links and the icon. The rest is paper and ink, from the shared system.</p>
+    <p class="intro">Caret blue is the only colour Plain owns. It marks the caret, links and focus. The icon tile is graphite; the rest is white, ink and cool greys.</p>
     <div class="grid">
-      <div class="card"><div class="sw" style="background:#a8142e"></div><b>Accent</b><small><code>#a8142e</code>. Actions, links, focus.</small></div>
-      <div class="card"><div class="sw" style="background:#e8445a"></div><b>Accent light</b><small><code>#e8445a</code>. The top of the icon.</small></div>
-      <div class="card"><div class="sw" style="background:#a8142e"></div><b>Accent deep</b><small><code>#a8142e</code>. The foot of the icon.</small></div>
-      <div class="card"><div class="sw" style="background:linear-gradient(#e8445a,#a8142e)"></div><b>Icon gradient</b><small><code>#e8445a</code> to <code>#a8142e</code>, top to bottom.</small></div>
+      <div class="card"><div class="sw" style="background:#1660e8"></div><b>Accent</b><small><code>#1660e8</code>. Links and actions, 5.4:1 on white.</small></div>
+      <div class="card"><div class="sw" style="background:#3d8bff"></div><b>Caret</b><small><code>#3d8bff</code>. The caret in the icon, focus ring.</small></div>
+      <div class="card"><div class="sw" style="background:#16181b"></div><b>Ink</b><small><code>#16181b</code>. Text, solid buttons, bands.</small></div>
+      <div class="card"><div class="sw" style="background:linear-gradient(#3a3f47,#121418)"></div><b>Icon tile</b><small><code>#3a3f47</code> to <code>#121418</code>, top to bottom.</small></div>
       <div class="card"><div class="sw" style="background:#fff"></div><b>Paper</b><small><code>#ffffff</code> light, <code>#1c1a17</code> dark.</small></div>
       <div class="card"><div class="sw" style="background:#f5f5f7"></div><b>Surface</b><small><code>#f5f5f7</code> light, <code>#26231f</code> dark.</small></div>
       <div class="card"><div class="sw" style="background:#e5e5ea"></div><b>Hairline</b><small><code>#e5e5ea</code> light, <code>#3a352e</code> dark.</small></div>
@@ -152,7 +152,7 @@ footer { padding: 48px 0; text-align: center; font-size: 13px; color: var(--sub)
       <a href="icon-1024.png" download><span>App icon, 1024 PNG</span><span>No alpha, App Store ready</span></a>
       <a href="mark.svg" download><span>Glyph, SVG</span><span>currentColor, on your own background</span></a>
       <a href="tokens.css" download><span>Tokens, CSS</span><span>The accent and its ring</span></a>
-      <a href="https://github.com/nulljosh/plaintxt/blob/main/brand/BRAND.md"><span>BRAND.md</span><span>The same rules, as text</span></a>
+      <a href="https://github.com/nulljosh/plain/blob/main/brand/BRAND.md"><span>BRAND.md</span><span>The same rules, as text</span></a>
     </div>
   </section>
 </main>

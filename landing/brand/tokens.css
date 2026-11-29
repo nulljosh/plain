@@ -1,7 +1,57 @@
-/* Plain brand tokens. The accent is the only colour this app owns; spacing, radii and type come from the shared system. */
+/* Plain design tokens. One source: landing/tokens.css is a copy of this file (deploy.sh copies it).
+   Shared house system: 8 point grid, one radius set, 48 point capsule controls, the system font.
+   Black, white and cool greys; the one colour Plain owns is caret blue. */
 :root {
-  --accent: #a8142e;
-  --accent-light: #e8445a;
-  --accent-deep: #a8142e;
-  --accent-ring: color-mix(in srgb, #a8142e 30%, transparent);
+  /* colour */
+  --accent: #1660e8;          /* actions and links, 5.4:1 on white */
+  --caret: #3d8bff;           /* the caret in the icon, focus, selection */
+  --btn: #16181b;             /* solid buttons, white label */
+  --frame: #16181b;           /* the thin frame down the window edges */
+  --band: #16181b;            /* full-bleed dark sections */
+  --band-sub: #d4d7dc;        /* secondary text on the band, AA */
+  --band-art: #868b93;        /* the diff wall on the band */
+  --band-line: rgba(255, 255, 255, .22);
+  --accent-light: #3a3f47;    /* icon tile top, graphite */
+  --accent-deep: #121418;     /* icon tile bottom */
+  --ring: color-mix(in srgb, var(--caret) 30%, transparent);
+  --bg: #ffffff;
+  --surface: #f4f5f7;
+  --line: #e1e4e8;
+  --text: #16181b;
+  --sub: #5a6069;
+  --live: #1a7f37;            /* open issue, added field */
+  --bad: #c0392b;             /* removed field */
+
+  /* type */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --size-display: 64px; --size-title: 34px; --size-headline: 20px; --size-body: 17px; --size-footnote: 13px;
+
+  /* space: the 8 point grid */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px;
+  --measure: 680px;
+  --wrap: 1120px;
+
+  /* shape */
+  --control: 48px; --r-card: 28px; --r-group: 20px; --r-row: 8px; --r-pill: 999px; --r-sq: 2px; --r-icon: 22.5%;
+  --motion: .2s ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #5a9cff;
+    --caret: #5a9cff;
+    --btn: #2b2f35;
+    --frame: #2b2f35;
+    --band: #16181b;
+    --band-sub: #c9ccd1;
+    --band-art: #868b93;
+    --bg: #0a0b0d;
+    --surface: #15171a;
+    --line: #2a2d32;
+    --text: #f3f4f6;
+    --sub: #a3a8b0;
+    --live: #4caf6e;
+    --bad: #ff6b6b;
+  }
 }

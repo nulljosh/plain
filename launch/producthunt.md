@@ -33,4 +33,4 @@ Free.
 ## Links
 - Web: https://plain.jaybulb.com
 - App Store: https://apps.apple.com/app/id6809841903
-- GitHub: https://github.com/nulljosh/plaintxt
+- GitHub: https://github.com/nulljosh/plain

@@ -1,27 +1,30 @@
-/* Plaintxt design tokens. One source for the landing (brand/tokens.css is the same file).
-   Shared house system: 8 point grid, one radius set, 48 point capsule controls, the system font. Black and white; the icon carries the only colour. */
+/* Plain design tokens. One source: landing/tokens.css is a copy of this file (deploy.sh copies it).
+   Shared house system: 8 point grid, one radius set, 48 point capsule controls, the system font.
+   Black, white and cool greys; the one colour Plain owns is caret blue. */
 :root {
   /* colour */
-  --accent: #171717;          /* actions and links, AA on white */
-  --btn: #171717;             /* solid buttons, white label */
-  --frame: #171717;           /* the thin frame down the window edges */
-  --band: #171717;            /* full-bleed black sections */
-  --band-sub: #d6d6d6;        /* secondary text on the band, AA */
-  --band-art: #8a8a8a;        /* the diff wall on the band */
+  --accent: #1660e8;          /* actions and links, 5.4:1 on white */
+  --caret: #3d8bff;           /* the caret in the icon, focus, selection */
+  --btn: #16181b;             /* solid buttons, white label */
+  --frame: #16181b;           /* the thin frame down the window edges */
+  --band: #16181b;            /* full-bleed dark sections */
+  --band-sub: #d4d7dc;        /* secondary text on the band, AA */
+  --band-art: #868b93;        /* the diff wall on the band */
   --band-line: rgba(255, 255, 255, .22);
-  --accent-light: #e07a4f;    /* icon gradient top */
-  --accent-deep: #b5502c;     /* icon gradient bottom */
-  --ring: color-mix(in srgb, var(--accent) 30%, transparent);
-  --bg: #fdfdfd;
-  --surface: #f4f4f4;
-  --line: #e2e2e2;
-  --text: #1a1a1a;
-  --sub: #5d5a5c;
+  --accent-light: #3a3f47;    /* icon tile top, graphite */
+  --accent-deep: #121418;     /* icon tile bottom */
+  --ring: color-mix(in srgb, var(--caret) 30%, transparent);
+  --bg: #ffffff;
+  --surface: #f4f5f7;
+  --line: #e1e4e8;
+  --text: #16181b;
+  --sub: #5a6069;
   --live: #1a7f37;            /* open issue, added field */
   --bad: #c0392b;             /* removed field */
 
   /* type */
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
   --size-display: 64px; --size-title: 34px; --size-headline: 20px; --size-body: 17px; --size-footnote: 13px;
 
   /* space: the 8 point grid */
@@ -36,17 +39,18 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent: #f2f2f2;
-    --btn: #3a3a3a;
-    --frame: #3a3a3a;
-    --band: #1c1c1c;
-    --band-sub: #cfcfcf;
-    --band-art: #8a8a8a;
-    --bg: #0b0b0b;
-    --surface: #161616;
-    --line: #2c2c2c;
-    --text: #f5f2f3;
-    --sub: #b1a6a9;
+    --accent: #5a9cff;
+    --caret: #5a9cff;
+    --btn: #2b2f35;
+    --frame: #2b2f35;
+    --band: #16181b;
+    --band-sub: #c9ccd1;
+    --band-art: #868b93;
+    --bg: #0a0b0d;
+    --surface: #15171a;
+    --line: #2a2d32;
+    --text: #f3f4f6;
+    --sub: #a3a8b0;
     --live: #4caf6e;
     --bad: #ff6b6b;
   }

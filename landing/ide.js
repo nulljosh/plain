@@ -51,7 +51,7 @@
   var lastDir = '';
   data.files.forEach(function (f, i) {
     var dir = f.path.includes('/') ? f.path.slice(0, f.path.lastIndexOf('/')) : '';
-    if (dir !== lastDir) { var d = document.createElement('div'); d.className = 'dir'; d.textContent = dir || 'plaintxt'; filesEl.appendChild(d); lastDir = dir; }
+    if (dir !== lastDir) { var d = document.createElement('div'); d.className = 'dir'; d.textContent = dir || 'plain'; filesEl.appendChild(d); lastDir = dir; }
     var b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.textContent = name(f.path);
     b.addEventListener('click', function () { show(i); });
     filesEl.appendChild(b);
