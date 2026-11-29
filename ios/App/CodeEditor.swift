@@ -144,7 +144,16 @@ struct CodeEditor: UIViewRepresentable {
             (tv.superview as? EditorContainer)?.update(lineNumbers: parent.showLineNumbers, lines: LineIndex(tv.text), size: parent.size, monospaced: parent.monospaced)
         }
 
+        private var scrolled: DispatchWorkItem?
+
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
+            // A big file colours what comes into view, once scrolling settles.
+            if let tv = scrollView as? UITextView, (tv.text as NSString).length > Highlighter.limit {
+                scrolled?.cancel()
+                let w = DispatchWorkItem { [weak self, weak tv] in if let tv, let self { self.restyle(tv, parent: self.parent) } }
+                scrolled = w
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: w)
+            }
             guard let c = scrollView.superview as? EditorContainer else { return }
             c.gutter.setNeedsDisplay()
             c.placeLineHighlight()
@@ -154,6 +163,13 @@ struct CodeEditor: UIViewRepresentable {
             (tv.superview as? EditorContainer)?.placeLineHighlight()
             let t = tv.text ?? "", at = min(tv.selectedRange.location, t.utf16.count)
             parent.controller.caret = Caret.label(t, upTo: String.Index(utf16Offset: at, in: t))
+        }
+
+        /// The characters on screen, from TextKit 1's layout.
+        func visibleRange(_ tv: UITextView) -> NSRange {
+            let rect = tv.bounds.offsetBy(dx: -tv.textContainerInset.left, dy: -tv.textContainerInset.top)
+            let glyphs = tv.layoutManager.glyphRange(forBoundingRect: rect, in: tv.textContainer)
+            return tv.layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
         }
 
         func restyle(_ tv: UITextView, parent p: CodeEditor) {
@@ -168,9 +184,11 @@ struct CodeEditor: UIViewRepresentable {
             let sel = tv.selectedRange
             let st = tv.textStorage
             st.beginEditing()
-            st.setAttributes(attrs, range: full)
-            for span in Highlighter(type: p.type, size: p.size, monospaced: p.monospaced).spans(s) {
-                let r = NSRange(span.range, in: s)
+            let region = Highlighter.region(visible: visibleRange(tv), in: s as NSString)
+            let sub = (s as NSString).substring(with: region)
+            st.setAttributes(attrs, range: region.length == full.length ? full : region)
+            for span in Highlighter(type: p.type, size: p.size, monospaced: p.monospaced).spans(sub) {
+                var r = NSRange(span.range, in: sub); r.location += region.location
                 if let c = span.color { st.addAttribute(.foregroundColor, value: UIColor(c), range: r) }
                 switch span.face {
                 case .italic: st.addAttribute(.font, value: EditorContainer.trait(base, .traitItalic), range: r)

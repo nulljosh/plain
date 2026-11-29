@@ -102,6 +102,9 @@ struct CodeEditor: NSViewRepresentable {
         inv.frame = tv.bounds
         inv.autoresizingMask = [.width, .height]
         tv.addSubview(inv)
+        scroll.contentView.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Coordinator.didScroll(_:)),
+                                               name: NSView.boundsDidChangeNotification, object: scroll.contentView)
         scroll.verticalRulerView = LineRuler(textView: tv)
         scroll.hasVerticalRuler = true
         scroll.rulersVisible = showLineNumbers
@@ -184,6 +187,24 @@ struct CodeEditor: NSViewRepresentable {
             tv.enclosingScrollView?.verticalRulerView?.needsDisplay = true   // bold the caret's line number
         }
 
+        /// The characters on screen, from TextKit 2's viewport.
+        func visibleRange(_ tv: NSTextView) -> NSRange {
+            guard let tlm = tv.textLayoutManager, let tcm = tlm.textContentManager, let vr = tlm.textViewportLayoutController.viewportRange
+            else { return NSRange(location: 0, length: 0) }
+            let a = tcm.offset(from: tcm.documentRange.location, to: vr.location), b = tcm.offset(from: tcm.documentRange.location, to: vr.endLocation)
+            return NSRange(location: a, length: max(0, b - a))
+        }
+
+        /// A big file colours what comes into view, once scrolling settles.
+        @objc func didScroll(_ note: Notification) {
+            guard let tv = (note.object as? NSClipView)?.documentView as? NSTextView, (tv.string as NSString).length > Highlighter.limit else { return }
+            scrolled?.cancel()
+            let w = DispatchWorkItem { [weak self, weak tv] in if let tv { self?.restyle(tv) } }
+            scrolled = w
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: w)
+        }
+        private var scrolled: DispatchWorkItem?
+
         func restyle(_ tv: NSTextView) {
             let p = parent, s = tv.string
             let full = NSRange(location: 0, length: (s as NSString).length)
@@ -196,9 +217,11 @@ struct CodeEditor: NSViewRepresentable {
             guard let st = tv.textStorage else { return }
             let sel = tv.selectedRanges
             st.beginEditing()
-            st.setAttributes(attrs, range: full)
-            for span in Highlighter(type: p.type, size: p.size, monospaced: p.monospaced).spans(s) {
-                let r = NSRange(span.range, in: s)
+            let region = Highlighter.region(visible: visibleRange(tv), in: s as NSString)
+            let sub = (s as NSString).substring(with: region)
+            st.setAttributes(attrs, range: region.length == full.length ? full : region)
+            for span in Highlighter(type: p.type, size: p.size, monospaced: p.monospaced).spans(sub) {
+                var r = NSRange(span.range, in: sub); r.location += region.location
                 if let c = span.color { st.addAttribute(.foregroundColor, value: NSColor(c), range: r) }
                 switch span.face {
                 case .italic: st.addAttribute(.font, value: NSFontManager.shared.convert(base, toHaveTrait: .italicFontMask), range: r)

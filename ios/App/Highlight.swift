@@ -66,8 +66,17 @@ struct Highlighter {
     var monospaced: Bool
 
     /// The pass shared by the SwiftUI string (Mac) and the UITextView (iOS). Plain text has none.
-    /// Above this many UTF-8 bytes there is no colour: highlighting costs about 1.3 s per MB (measured 2026-11-29).
+    /// Above this size a file is coloured by region (see `region`); highlighting costs about 1.3 s per MB (measured 2026-11-29).
     static let limit = 300_000
+
+    /// Big files keep colour (3.3, #33): above `limit` UTF-16 units only the lines around what's on screen are
+    /// coloured, `margin` either side, widened to whole lines. Below the limit it is the whole text.
+    // ponytail: a block comment or fence that opens above the region isn't seen; colour is per-region, not per-file.
+    static func region(visible: NSRange, in s: NSString, margin: Int = 20_000) -> NSRange {
+        guard s.length > limit else { return NSRange(location: 0, length: s.length) }
+        let lo = max(0, visible.location - margin), hi = min(s.length, NSMaxRange(visible) + margin)
+        return s.lineRange(for: NSRange(location: lo, length: hi - lo))
+    }
 
     func spans(_ s: String) -> [Span] {
         guard s.utf8.count <= Self.limit else { return [] }

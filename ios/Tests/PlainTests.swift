@@ -285,6 +285,15 @@ final class MarkdownPreviewTests: XCTestCase {
         XCTAssertTrue(FolderSearch.lines(in: "abc", matching: "").isEmpty)
         XCTAssertTrue(FolderSearch.lines(in: "abc", matching: "z").isEmpty)
     }
+    func testColourRegion() {
+        let small = "a\nb\n" as NSString
+        XCTAssertEqual(Highlighter.region(visible: NSRange(location: 1, length: 1), in: small), NSRange(location: 0, length: small.length))
+        let big = String(repeating: "let a = 1\n", count: Highlighter.limit / 10 + 5000) as NSString
+        let r = Highlighter.region(visible: NSRange(location: 200_000, length: 1_000), in: big, margin: 5_000)
+        XCTAssertTrue(r.location <= 195_000 && NSMaxRange(r) >= 206_000 && r.length < 20_000)
+        XCTAssertEqual(r.location % 10, 0)                     // starts on a line
+        XCTAssertEqual(NSMaxRange(r) % 10, 0)                  // ends after a newline
+    }
     func testLargeFileHasNoColour() {
         let h = Highlighter(type: .swiftSource, size: 15, monospaced: false)
         XCTAssertFalse(h.spans("let a = 1").isEmpty)

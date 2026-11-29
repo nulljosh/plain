@@ -8,7 +8,6 @@ extension EditorView {
     var footer: some View {
         HStack {
             if let notice { Text(notice).foregroundStyle(.red).lineLimit(1) }
-            else if type.kind != .text && document.text.utf8.count > Highlighter.limit { Text("Large file: no colour").foregroundStyle(.secondary) }
             Spacer()
             formatMenu
             Text(caretLabel).monospacedDigit().foregroundStyle(.secondary)
