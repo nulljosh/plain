@@ -1,6 +1,6 @@
 <img src="brand/icon.svg" width="80">
 
-![version](https://img.shields.io/badge/version-v2.4.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-v2.4.0-blue) ![license](https://img.shields.io/badge/license-Apache%202.0-blue)
 
 A plain text editor for Mac, iPhone and iPad, with the AI you pick. Native, no web view.
 
@@ -31,4 +31,4 @@ cd ios && xcodegen generate && open Plain.xcodeproj    # macOS 26 / iOS 26
 swiftc -O -o plain ios/App/Stats.swift cli/main.swift  # CLI
 ```
 
-[Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/roadmap.md) · [MIT](LICENSE)
+[Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/roadmap.md) · [Privacy](docs/PRIVACY.md) · [Apache 2.0](LICENSE)

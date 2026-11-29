@@ -39,4 +39,4 @@ xcodegen `project.yml`, one target with `supportedDestinations: [iOS, macOS]`, c
 
 Line numbers, syntax highlighting, current line highlight, multiple encodings. Each needs dropping to `NSTextView` or `UITextView` directly, the exact escape hatch the core mechanic avoids. They come when a real file needs them, not before, since adding them speculatively is how every other text editor ended up big.
 
-MIT. Joshua Trommel, 2026.
+Apache License 2.0. Joshua Trommel, 2026.
