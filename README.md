@@ -4,7 +4,9 @@
 
 # Plain
 
-A native text editor for Mac, iPhone and iPad. No web view. [plain.jaybulb.com](https://plain.jaybulb.com)
+A native text editor for Mac, iPhone and iPad. No web view.
+
+[Download on the App Store](https://apps.apple.com/app/id6809841903) · [plain.jaybulb.com](https://plain.jaybulb.com)
 
 <p><img src="screenshots/mac.png" width="560" alt="Plain on Mac"> <img src="screenshots/iphone.png" width="180" alt="Plain on iPhone"></p>
 
@@ -23,6 +25,7 @@ A native text editor for Mac, iPhone and iPad. No web view. [plain.jaybulb.com](
 plain notes.txt          open in Plain
 plain stat notes.txt     count lines, words, chars
 cat x | plain stat       count stdin
+plain edit notes.txt     edit in the terminal
 ```
 
 ## Build
