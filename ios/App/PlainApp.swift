@@ -47,6 +47,7 @@ struct TextCommands: Commands {
     @AppStorage("fontSize") private var fontSize = 15.0
     @AppStorage("monospaced") private var monospaced = false
     @AppStorage("formatOnSave") private var formatOnSave = false
+    @AppStorage("theme") private var theme = "Plain"
     @AppStorage("recentFolders") private var recentFolders = ""   // newline-separated, newest first; Workspace writes it
     private var recent: [String] { recentFolders.split(separator: "\n").map(String.init) }
 
@@ -68,6 +69,10 @@ struct TextCommands: Commands {
             Divider()
             Toggle("Monospaced", isOn: $monospaced).keyboardShortcut("m", modifiers: [.command, .shift])
             Toggle("Format on Save", isOn: $formatOnSave)
+            Divider()
+            Picker("Theme", selection: Binding(get: { theme }, set: { theme = $0; Config.applyTheme($0) })) {
+                ForEach(Config.themes) { Text($0.name).tag($0.name) }
+            }
         }
     }
 }

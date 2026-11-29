@@ -6,6 +6,7 @@ struct EditorView: View {
     @AppStorage("monospaced") private var monospaced = false
     @AppStorage("fontSize") private var fontSize = 15.0
     @AppStorage("formatOnSave") private var formatOnSave = false
+    @AppStorage("theme") private var theme = "Plain"   // picking one recolours open files
     @State var text = AttributedString()
     @State var selection = AttributedTextSelection()
     @State private var completing = false
@@ -246,6 +247,7 @@ struct EditorView: View {
                 .onChange(of: document.text) { if String(text.characters) != document.text { text = AttributedString(document.text); recolor() } }  // undo, revert, iCloud
                 .onChange(of: fontSize) { recolor() }
                 .onChange(of: monospaced) { recolor() }
+                .onChange(of: theme) { recolor() }
                 .lineSpacing(fontSize * 0.25)
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -339,6 +341,10 @@ struct EditorView: View {
                 Toggle(isOn: $monospaced) { Label("Monospaced", systemImage: "textformat") }
                 Button { fontSize = min(40, fontSize + 1) } label: { Label("Bigger", systemImage: "textformat.size.larger") }
                 Button { fontSize = max(9, fontSize - 1) } label: { Label("Smaller", systemImage: "textformat.size.smaller") }
+                Picker(selection: Binding(get: { theme }, set: { theme = $0; Config.applyTheme($0) })) {
+                    ForEach(Config.themes) { Text($0.name).tag($0.name) }
+                } label: { Label("Theme", systemImage: "paintpalette") }
+                    .pickerStyle(.menu)
             } label: { Label("View", systemImage: "sidebar.squares.left") }
             #else
             Button { showAgent.toggle() } label: { Label("AI", systemImage: "sparkles") }

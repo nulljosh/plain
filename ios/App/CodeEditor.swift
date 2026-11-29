@@ -114,7 +114,7 @@ struct CodeEditor: UIViewRepresentable {
             tv.selectedRange = NSRange(location: min(sel.location, (text as NSString).length), length: 0)
             changed = true
         }
-        let key = "\(type.identifier)|\(size)|\(monospaced)|\(tabWidth)"
+        let key = "\(type.identifier)|\(size)|\(monospaced)|\(tabWidth)|\(UserDefaults.standard.string(forKey: "theme") ?? "")"
         if changed || context.coordinator.styleKey != key { context.coordinator.styleKey = key; context.coordinator.restyle(tv, parent: self) }
         c.update(lineNumbers: showLineNumbers, lines: LineIndex(text), size: size, monospaced: monospaced)
     }

@@ -251,6 +251,15 @@ final class MarkdownPreviewTests: XCTestCase {
     }
     func testNeverChangesInput() { let t = "# x\n- y"; _ = MarkdownPreview.blocks(t); XCTAssertEqual(t, "# x\n- y") }
 
+    func testThemes() {
+        XCTAssertEqual(Config.themes.first?.name, "Plain")
+        for t in Config.themes {
+            XCTAssertEqual(Set(t.colors.keys), ["keywordColor", "stringColor", "numberColor", "commentColor", "linkColor"], t.name)
+            for v in t.colors.values { XCTAssertTrue(v.count == 7 && v.hasPrefix("#") && UInt32(v.dropFirst(), radix: 16) != nil, "\(t.name) \(v)") }
+        }
+        // Plain matches the defaults, so picking it puts a file back the way it started
+        for (k, v) in Config.themes[0].colors { XCTAssertEqual(Config.defaults[k] as? String, v) }
+    }
     func testFolderSearchRegex() {
         let t = "func a() {}\nlet b = 2\nfunc   c()"
         XCTAssertEqual(FolderSearch.lines(in: t, matching: "^func\\s+\\w", regex: true).map(\.line), [1, 3])
