@@ -32,7 +32,7 @@ jobs:
             set want to item 1 of argv
             set label to ""
             if (count of argv) > 1 then set label to item 2 of argv
-            tell application "System Events" to tell (first process whose frontmost is true)
+            tell application "System Events" to tell process "Plain"
               repeat with e in (entire contents of window 1)
                 try
                   if want is "button" and class of e is button and name of e is label then
@@ -59,6 +59,13 @@ jobs:
           key 'keystroke "g" using {shift down, command down}'; sleep 1
           key 'keystroke "/tmp/qa"'; key 'key code 36'; sleep 2; key 'key code 36'
           shot 3c-files-listed 3
+          # 1.4.0: the folder is a security-scoped bookmark, so it must still be listed after a relaunch.
+          osascript -e 'tell application "System Events" to tell process "Plain" to set frontmost to true'
+          key 'keystroke "q" using command down'; sleep 3; key 'key code 36'; sleep 2   # Return = Save if asked
+          pkill -x Plain; sleep 1
+          open -a "$APP" /tmp/qa/Stats.swift; sleep 8; osascript -e "tell application \"$APP\" to activate"
+          shot 3d-files-after-relaunch 3
+          key 'keystroke "p" using command down'; key 'keystroke "road"'; shot 3e-quick-open 2; key 'key code 53'
           ax field; key 'keystroke "hello"'; key 'key code 36'; shot 4-agent-return 5
           key 'keystroke "n" using command down'; sleep 2
           key 'keystroke "# Notes"'; key 'key code 36'; key 'keystroke "- one **bold** item"'

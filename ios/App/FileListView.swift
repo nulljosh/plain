@@ -2,18 +2,37 @@
 // The app is sandboxed, so it can read only what the user chose in an Open panel: the old version ran
 // `git ls-files` from the process's working directory, which is "/" for an app opened from Finder, so the
 // list was always empty. Now the panel starts next to the open file and the grant covers the whole folder.
-// ponytail: the grant lasts until the app quits; save a security-scoped bookmark if people want it remembered.
+// The pick is saved as a security-scoped bookmark, so the folder comes back after a relaunch.
 
 import SwiftUI
 import Foundation
 
 #if os(macOS)
 enum Workspace {
-    /// The picked folder, shared by every window. Nil after a relaunch (the grant is gone) until picked again.
+    /// The picked folder, shared by every window. Nil until one is picked, or if it was moved or deleted.
     static var folder: URL? {
+        _ = restored
         guard let path = UserDefaults.standard.string(forKey: "filesFolder"),
               FileManager.default.isReadableFile(atPath: path) else { return nil }
         return URL(fileURLWithPath: path)
+    }
+
+    /// Once per launch: reopen the bookmarked folder so the sandbox lets us read it again.
+    // ponytail: access is held for the app's lifetime, never stopped; fine for one folder.
+    private static let restored: Void = {
+        let d = UserDefaults.standard
+        guard let data = d.data(forKey: "filesBookmark") else { return }
+        var stale = false
+        guard let url = try? URL(resolvingBookmarkData: data, options: .withSecurityScope, bookmarkDataIsStale: &stale),
+              url.startAccessingSecurityScopedResource() else { return }
+        d.set(url.path, forKey: "filesFolder")   // the folder may have moved; the bookmark follows it
+        if stale { remember(url) }
+    }()
+
+    private static func remember(_ url: URL) {
+        if let data = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil) {
+            UserDefaults.standard.set(data, forKey: "filesBookmark")
+        }
     }
 
     /// Every file under `root`, relative paths, sorted. Skips hidden files, packages and build output.
@@ -42,6 +61,7 @@ enum Workspace {
         panel.prompt = "Open"
         panel.directoryURL = folder ?? near?.deletingLastPathComponent()
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        remember(url)
         UserDefaults.standard.set(url.path, forKey: "filesFolder")
     }
 

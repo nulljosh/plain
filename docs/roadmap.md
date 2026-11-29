@@ -9,6 +9,7 @@
 - [ ] Windowed large-file mode. Profile a very large file first.
 
 ## Done
+- 2026-11-29: 1.4.0. The Files folder survives a relaunch (security-scoped bookmark, `files.bookmarks.app-scope` entitlement) and follows the folder if it moves. QA relaunches the app and checks the list is still there.
 - 2026-11-29: 1.3.0. Mac Agent chat uses Apple's on-device model, then an installed Ollama chat model (it used to send chat to the fill-in base model). Ollama setup errors say what to pull, its size and free disk. ⌘↩ falls back to any installed qwen2.5-coder model. Closes #20.
 - 2026-11-29: 1.2.0. ⌘P quick open by filename from the Files folder. The Files sidebar lists a folder you pick (it was always empty under the sandbox). Toolbar cut to Find, View, Text Tools; size, Monospaced and Format on Save moved to a Text menu on the Mac and the View menu on iOS. Older plain.json files gain new settings. QA workflow fails when ⌘S saves nothing.
 - 2026-10-05: iOS gets line numbers with a gutter that follows the text, Go to Line, an outline of headings and symbols that jumps the caret, and a read-only Markdown preview (side by side on iPad). The iOS editor is now a wrapped UITextView; TextDocument is unchanged. Unit tests for the line math, outline and preview parsing.

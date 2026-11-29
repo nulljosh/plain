@@ -11,6 +11,9 @@
 	<!-- Save panel and Open panel files (issue 22): without this a sandboxed app cannot write a new file, so ⌘S on Untitled does nothing. -->
 	<key>com.apple.security.files.user-selected.read-write</key>
 	<true/>
+	<!-- The Files folder survives a relaunch as a security-scoped bookmark. -->
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
 	<key>com.apple.security.network.client</key>
 	<true/>
 </dict>

@@ -1,6 +1,6 @@
 # Plain
 
-v1.1.0 live (iOS + Mac, ASC 6809841903, store name Plaintxt), 1.3.0 in prep. Plain text editor. SwiftUI `DocumentGroup` + `TextEditor`, one xcodegen target for iOS and macOS, plus a CLI. No web build. Syntax highlighting (regex + tree-sitter ready), on-save formatting (prettier/black/swiftformat).
+v1.1.0 live (iOS + Mac, ASC 6809841903, store name Plaintxt), 1.4.0 in prep. Plain text editor. SwiftUI `DocumentGroup` + `TextEditor`, one xcodegen target for iOS and macOS, plus a CLI. No web build. Syntax highlighting (regex + tree-sitter ready), on-save formatting (prettier/black/swiftformat).
 
 ## Files
 
