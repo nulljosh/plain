@@ -13,13 +13,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://plain.jaybulb.com/og.png">
 <link rel="canonical" href="https://plain.jaybulb.com/">
-<meta name="theme-color" content="#fdfdfd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0b0d" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="landing.css">
-<link rel="stylesheet" href="hero.css?v=2">
+<link rel="stylesheet" href="hero.css?v=3">
 <style>
 .term pre{margin:0}
 .jb-signup{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:460px;margin:32px auto 0;font:inherit;color:inherit}
@@ -32,7 +32,7 @@
 <script src="landing.js" defer></script>
 <script src="ide-files.js" defer></script>
 <script src="ide.js" defer></script>
-<script src="hero.js?v=2" defer></script>
+<script src="hero.js?v=3" defer></script>
 </head>
 <body>
 
@@ -51,18 +51,18 @@
 
 <main id="top">
 <section class="hero" id="hero">
-  <div class="hero-bg" aria-hidden="true" inert><div class="pwall" id="pwall"></div></div>
+  <div class="backdrop" aria-hidden="true" inert><div class="ground" id="board"></div></div>
+  <div class="sky" id="sky" aria-hidden="true" inert></div>
   <div class="wrap center hero-copy">
-    <p class="label">Text editor and agent IDE</p>
-    <h1>Open a file. Type. Done.</h1>
-    <p class="lead">Syntax highlighting, format on save, a file browser and chat with your code. Mac, iPhone, iPad and the command line.</p>
+    <p class="label">Plaintxt</p>
+    <h1>Just type.</h1>
+    <p class="lead">A text editor for Mac, iPhone and iPad. Free.</p>
     <div class="cta">
-      <a class="btn btn-solid" href="https://github.com/nulljosh/plain">Source on GitHub</a>
-      <a class="btn btn-ghost" href="#features">See what it does</a>
+      <a class="btn btn-solid" href="https://apps.apple.com/app/id6809841903">Get it free</a>
+      <a class="btn btn-ghost" href="#features">Learn more</a>
     </div>
-    <p class="fine">No accounts. No network. Free.</p>
+    <p class="readout" aria-hidden="true"><span class="cmd" id="rCmd">plain stat Stats.swift</span><span class="said" id="rSaid"></span></p>
   </div>
-
 </section>
 
 <section class="band" id="features">

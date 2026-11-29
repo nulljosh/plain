@@ -20,7 +20,7 @@
         },
         {
           "name": "export",
-          "run": "asc xcode export --archive-path .asc/artifacts/Plain.xcarchive --export-options ExportOptions-iOS.plist --xcodebuild-flag=-allowProvisioningUpdates --overwrite --ipa-path .asc/artifacts/Plain.ipa --output json"
+          "run": "asc xcode export --archive-path .asc/artifacts/Plain.xcarchive --export-options ios/ExportOptions-iOS.plist --xcodebuild-flag=-allowProvisioningUpdates --overwrite --ipa-path .asc/artifacts/Plain.ipa --output json"
         },
         {
           "name": "publish",

@@ -47,7 +47,7 @@ Plain is a native text editor for iOS and macOS. It uses the system's DocumentGr
 | `landing/index.html` | Marketing landing page. Hero, features, screenshots, download link. |
 | `landing/privacy.html` | Privacy policy. |
 | `landing/devices.css` | Styling for the phone and laptop frames the screenshots sit inside on the landing page. |
-| `deploy.sh` | Deployment script. Builds the app and deploys the landing page to the web. |
+| `tools/deploy.sh` | Deploys the landing page to plain.jaybulb.com. |
 
 ## Design and philosophy
 

@@ -1,4 +1,4 @@
-/* Plain design tokens. One source: landing/tokens.css is a copy of this file (deploy.sh copies it).
+/* Plain design tokens. One source: landing/tokens.css is a copy of this file (tools/deploy.sh copies it).
    Shared house system: 8 point grid, one radius set, 48 point capsule controls, the system font.
    Black, white and cool greys; the one colour Plain owns is caret blue. */
 :root {

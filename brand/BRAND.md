@@ -5,8 +5,8 @@ lines of text
 ## The mark
 Three white lines of text and a blue caret on a graphite tile. No text, no outline, no emblem. No pink, red or warm tints anywhere.
 
-- `../Plain.icon` is the source of truth (Icon Composer). Light and dark fills are set in it.
-- `../icon.svg` is the flat copy for READMEs (shown at 80 px). `icon-1024.png` is the App Store icon, no alpha.
+- `Plain.icon` is the source of truth (Icon Composer). Light and dark fills are set in it.
+- `icon.svg` is the flat copy for READMEs (shown at 80 px). `icon-1024.png` is the App Store icon, no alpha.
 - `mark.svg` is the glyph alone in `currentColor` for your own background.
 - Clear space equal to the width of the glyph's thickest stroke. Smallest size 16 px.
 
@@ -33,7 +33,7 @@ The system font: `-apple-system, BlinkMacSystemFont, "SF Pro Text", Lato, "Helve
 - Controls are 48 points tall capsules, one height in a row. Focus is a 4 point ring at 30 percent caret.
 - Motion is 0.2 s ease and honours reduced motion.
 
-`tokens.css` is the whole design system as CSS variables (colour, type, space, shape, motion). `deploy.sh` copies it to `landing/tokens.css`; edit it here only.
+`tokens.css` is the whole design system as CSS variables (colour, type, space, shape, motion). `tools/deploy.sh` copies it to `landing/tokens.css`; edit it here only.
 
 ## Syntax colours
 Keywords `#1660e8`, strings `#34C759`, numbers `#FF9500`, comments `#8E8E93`, links `#007AFF`. Users can override them in `plain.json`.

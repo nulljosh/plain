@@ -2,10 +2,10 @@
 .asc/release/
 .asc/runs/
 .asc/reports/
+.asc/signing/
+.asc/ss*/
+.wrangler/
 *.xcodeproj
 /build
 landing/screenshots/
 .DS_Store
-.asc/artifacts/
-.asc/signing/
-.asc/ss*/

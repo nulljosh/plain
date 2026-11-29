@@ -13,6 +13,10 @@ v1.1.0 live (iOS + Mac, ASC 6809841903, store name Plaintxt), 1.1.1 in prep. Pla
 - `ios/Checks/main.swift`: Sanity checks for Formatter and Config
 - `cli/main.swift`: `plain <file>` opens in the app, `plain stat [file]` counts
 
+## Layout
+
+Root holds only `CLAUDE.md`, `README.md`, `LICENSE`, `wrangler.toml` and folders. `ios/` app + tests + ExportOptions, `cli/`, `landing/` (plain.jaybulb.com), `brand/` (icon sources, `Plain.icon`, tokens, BRAND.md), `docs/` (roadmap, architecture, money, whitepaper, contributing, security), `launch/`, `metadata/`, `screenshots/`, `tools/` (`deploy.sh`, `ide-demo.py`). The roadmap is `docs/roadmap.md`. New markdown goes in `docs/`, never the root. No AGENTS.md: this repo uses Claude only.
+
 ## Build
 
 ```bash
