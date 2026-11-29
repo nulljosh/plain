@@ -15,6 +15,13 @@ struct EditorView: View {
     @State private var goingToLine = false
     @State private var lineInput = ""
     @AppStorage("showLineNumbers") private var showLineNumbers = false
+    /// Never saved yet: colour follows what the text looks like (issue 23).
+    private let untitled: Bool
+    #if os(macOS)
+    // Files sidebar and the Agent/Output/Terminal panel start hidden (issue 25): ⌃⌘S and ⌘J.
+    @AppStorage("showFiles") private var showFiles = false
+    @AppStorage("showPanel") private var showPanel = false
+    #endif
     #if os(iOS)
     @AppStorage("tabWidth") private var tabWidth = 4.0
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -22,16 +29,20 @@ struct EditorView: View {
     @State private var chatting = false
     #endif
 
-    private var highlighter: Highlighter { Highlighter(type: document.type, size: fontSize, monospaced: monospaced) }
+    /// The type colour and tools go by: the file's own, or a guess while it is untitled plain text.
+    private var type: UTType { untitled && document.type.kind == .text ? .sniff(document.text) : document.type }
+    private var highlighter: Highlighter { Highlighter(type: type, size: fontSize, monospaced: monospaced) }
 
     // Colour once, before the editor ever sees the string: no programmatic edit on open, so no
     // "Edited" flag and no cursor reset when a Mac tab comes back.
-    init(document: Binding<TextDocument>) {
+    init(document: Binding<TextDocument>, untitled: Bool = false) {
         _document = document
+        self.untitled = untitled
         #if os(macOS)
         let d = UserDefaults.standard
-        var a = AttributedString(document.wrappedValue.text)
-        Highlighter(type: document.wrappedValue.type, size: d.object(forKey: "fontSize") as? Double ?? 15, monospaced: d.bool(forKey: "monospaced")).apply(&a)
+        let t = document.wrappedValue
+        var a = AttributedString(t.text)
+        Highlighter(type: untitled && t.type.kind == .text ? .sniff(t.text) : t.type, size: d.object(forKey: "fontSize") as? Double ?? 15, monospaced: d.bool(forKey: "monospaced")).apply(&a)
         _text = State(initialValue: a)
         #endif
     }
@@ -39,9 +50,10 @@ struct EditorView: View {
     var body: some View {
         #if os(macOS)
         HSplitView {
-            FileListView(document: $document)
+            if showFiles { FileListView(document: $document) }
             macosContent
         }
+        .background { panelShortcuts }
         #else
         editorPane
         #endif
@@ -50,8 +62,9 @@ struct EditorView: View {
     private var macosContent: some View {
         VStack(spacing: 0) {
             editorPane
-            Divider()
             #if os(macOS)
+            if showPanel {
+            Divider()
             TabView {
                 ChatView(document: $document)
                     .tabItem { Label("Agent", systemImage: "bubble.left") }
@@ -61,6 +74,7 @@ struct EditorView: View {
                     .tabItem { Label("Terminal", systemImage: "terminal") }
             }
             .frame(minHeight: 100, maxHeight: 250)
+            }
             #else
             EmptyView()
             #endif
@@ -93,7 +107,7 @@ struct EditorView: View {
             .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $outlining) {
-            OutlineSheet(items: Outline.items(in: document.text, kind: document.type.kind)) { jump(to: $0) }
+            OutlineSheet(items: Outline.items(in: document.text, kind: type.kind)) { jump(to: $0) }
         }
         .alert("Go to Line", isPresented: $goingToLine) {
             TextField("1 to \(LineIndex(document.text).count)", text: $lineInput).keyboardType(.numberPad)
@@ -103,7 +117,7 @@ struct EditorView: View {
     }
 
     private var codeEditor: some View {
-        CodeEditor(text: $document.text, type: document.type, size: fontSize, monospaced: monospaced,
+        CodeEditor(text: $document.text, type: type, size: fontSize, monospaced: monospaced,
                    showLineNumbers: showLineNumbers, tabWidth: Config.tabWidth, controller: controller)
             .id(tabWidth)   // a width change restyles through a fresh view; the text lives in the document
     }
@@ -136,7 +150,7 @@ struct EditorView: View {
         }
         .toolbar { toolbar }
         .sheet(isPresented: $outlining) {
-            OutlineSheet(items: Outline.items(in: document.text, kind: document.type.kind)) { jump(to: $0) }
+            OutlineSheet(items: Outline.items(in: document.text, kind: type.kind)) { jump(to: $0) }
                 .frame(minWidth: 360, minHeight: 420)
         }
         .alert("Go to Line", isPresented: $goingToLine) {
@@ -144,6 +158,16 @@ struct EditorView: View {
             Button("Go") { goToLine() }
             Button("Cancel", role: .cancel) {}
         }
+    }
+
+    /// ⌃⌘S and ⌘J. Invisible buttons, so the shortcut works without opening a menu and fires once.
+    private var panelShortcuts: some View {
+        Group {
+            Button("Files") { showFiles.toggle() }.keyboardShortcut("s", modifiers: [.control, .command])
+            Button("Panel") { showPanel.toggle() }.keyboardShortcut("j", modifiers: .command)
+        }
+        .opacity(0)
+        .accessibilityHidden(true)
     }
 
     /// Puts the caret at the start of a 1-based line. TextEditor scrolls to keep the caret in view.
@@ -254,7 +278,7 @@ struct EditorView: View {
     private var toolbar: some ToolbarContent {
         ToolbarItemGroup {
             #if os(macOS)
-            if document.type.kind == .code {
+            if type.kind == .code {
                 Button(action: complete) { Label("Complete", systemImage: completing ? "ellipsis" : "text.append") }
                     .help("Complete at cursor with the local model (⌘↩)")
                     .keyboardShortcut(.return, modifiers: .command)
@@ -285,8 +309,11 @@ struct EditorView: View {
                 Button { outlining = true } label: { Label("Outline", systemImage: "list.bullet.indent") }
                     .keyboardShortcut("o", modifiers: [.command, .shift])
                 Toggle(isOn: $previewing) { Label("Markdown Preview", systemImage: "doc.richtext") }
+                Divider()
+                Toggle(isOn: $showFiles) { Label("Files  ⌃⌘S", systemImage: "sidebar.left") }
+                Toggle(isOn: $showPanel) { Label("Agent, Output, Terminal  ⌘J", systemImage: "rectangle.bottomthird.inset.filled") }
             } label: { Label("View", systemImage: "sidebar.squares.left") }
-                .help("Go to Line, Outline, Markdown Preview")
+                .help("Go to Line, Outline, Markdown Preview, Files, Panel")
             #endif
             Menu {
                 ForEach(TextTool.allCases) { tool in

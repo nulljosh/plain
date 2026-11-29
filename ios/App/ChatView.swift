@@ -70,6 +70,7 @@ struct ChatView: View {
             HStack(spacing: 8) {
                 TextField("Message...", text: $input)
                     .textFieldStyle(.roundedBorder)
+                    .onSubmit(send)   // Return sends (issue 21)
                     .disabled(sending)
 
                 Button(action: send) {

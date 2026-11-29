@@ -12,12 +12,17 @@ jobs:
   test:
     runs-on: macos-15
     timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash   # bash -eo pipefail: a failed xcodebuild fails the job even through | tail
     steps:
       - uses: actions/checkout@v4
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - run: brew install xcodegen
       - run: xcodegen generate
         working-directory: ios
       - run: xcodebuild test -project ios/*.xcodeproj -scheme 'Plain' -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO | tail -40
+      - run: xcodebuild build -project ios/*.xcodeproj -scheme 'Plain' -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO | tail -20
 
   docs:
     runs-on: ubuntu-latest

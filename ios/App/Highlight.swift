@@ -19,6 +19,20 @@ extension UTType {
     }
 }
 
+extension UTType {
+    /// What an untitled file looks like so far (issue 23): Markdown, code or text, whichever has more telling lines.
+    /// Saved files go by their extension, so a .txt stays plain.
+    static func sniff(_ s: String) -> UTType {
+        let head = String(s.prefix(4000))
+        let md = head.matches(of: markdownHint).count, cd = head.matches(of: codeHint).count
+        if cd == 0 && md == 0 { return .plainText }
+        return cd > md ? .sourceCode : .markdown
+    }
+}
+
+private let markdownHint = try! Regex(#"(?m)^(?:#{1,6} |[-*+] |\d+\. |> |```)"#)
+private let codeHint = try! Regex(#"(?m)^\s*(?:import |func |def |class |struct |enum |let |var |const |function |fn |#include|package |return\b)|[{};]\s*$"#)
+
 // Language-specific patterns. Keyword list is shared (subset of reserved words across JS/Python/Swift/etc).
 private let keywords = try! Regex(#"\b(?:as|async|await|break|case|catch|class|const|continue|def|default|defer|do|elif|else|enum|export|extension|false|fn|for|from|func|function|guard|if|impl|import|in|init|interface|is|let|match|mod|mut|new|nil|none|not|null|or|and|package|private|protocol|pub|public|return|self|static|struct|super|switch|this|throw|throws|true|try|type|typealias|use|var|void|where|while|yield)\b"#)
 private let numbers  = try! Regex(#"\b(?:0x[\da-fA-F]+|0b[01]+|0o[0-7]+|\d+\.?\d*(?:[eE][-+]?\d+)?)\b"#)

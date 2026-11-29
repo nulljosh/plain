@@ -8,6 +8,9 @@
 	     com.apple.application-identifier, and automatic signing adds that itself. -->
 	<key>com.apple.security.app-sandbox</key>
 	<true/>
+	<!-- Save panel and Open panel files (issue 22): without this a sandboxed app cannot write a new file, so ⌘S on Untitled does nothing. -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
 	<key>com.apple.security.network.client</key>
 	<true/>
 </dict>
