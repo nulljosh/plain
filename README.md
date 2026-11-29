@@ -1,6 +1,6 @@
 <img src="brand/icon.svg" width="80">
 
-![version](https://img.shields.io/badge/version-v2.0.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-v2.1.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 # Plain
 
@@ -8,7 +8,7 @@ A native text editor for Mac, iPhone and iPad. No web view.
 
 [Download on the App Store](https://apps.apple.com/app/id6809841903) · [plain.jaybulb.com](https://plain.jaybulb.com)
 
-<p><img src="screenshots/mac.png" width="560" alt="Plain on Mac"> <img src="screenshots/iphone.png" width="180" alt="Plain on iPhone"></p>
+<p><img src="screenshots/mac-ai.png" width="560" alt="Plain on Mac, with a local model writing code in the AI sidebar"> <img src="screenshots/iphone.png" width="180" alt="Plain on iPhone"></p>
 
 ## Features
 
@@ -17,7 +17,7 @@ A native text editor for Mac, iPhone and iPad. No web view.
 - Line numbers, Go to Line, outline, Markdown preview (iOS)
 - Line, word and character count
 - Open a folder (⌃⌘O): file tree, ⌘P quick open, ⇧⌘F find in folder, recent folders (Mac)
-- Agent: ask about the file or your selection, insert the answer at the cursor. Apple's on-device model, or Ollama on a Mac
+- AI in the toolbar with the model you pick: Claude, Ollama, Apple Intelligence, or any OpenAI-compatible server (Samantha, LM Studio). It reads the file or selection and can write straight into it
 - Local code completion with ⌘↩ via Ollama (Mac)
 - Stays quick on big files: colour waits for a pause in typing, and turns off past 300 KB
 - Settings in `plain.json`

@@ -1,9 +1,9 @@
-// Chat about the open file. Apple's on-device model first; a Mac without Apple Intelligence asks Ollama on localhost.
+// Chat about the open file or the selection with the model picked in AI Settings (LLM.swift).
+// "Write into document" puts each reply straight in at the cursor.
 // ponytail: no streaming, one request at a time, no persistence. Add if needed.
 
 import SwiftUI
 import Foundation
-import FoundationModels
 
 struct Message: Identifiable {
     let id = UUID()
@@ -21,6 +21,9 @@ struct ChatView: View {
     @State private var input = ""
     @State private var sending = false
     @State private var error: String?
+    @State private var settings = false
+    @AppStorage("agentWrites") private var writing = false
+    @FocusState private var typing: Bool
 
     var body: some View {
         VStack(spacing: 0) {
@@ -38,12 +41,13 @@ struct ChatView: View {
                                         .cornerRadius(6)
                                 } else {
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text(msg.text)
+                                        Text(msg.text.contains("```") ? LLM.insertable(msg.text) : msg.text)
+                                            .font(msg.text.contains("```") ? .system(.callout, design: .monospaced) : nil)
                                             .textSelection(.enabled)
                                             .padding(8)
                                             .background(.gray.opacity(0.2))
                                             .cornerRadius(6)
-                                        Button("Insert at Cursor", systemImage: "text.insert") { insert(msg.text) }
+                                        Button("Insert at Cursor", systemImage: "text.insert") { insert(LLM.insertable(msg.text)) }
                                             .font(.caption)
                                             .buttonStyle(.borderless)
                                     }
@@ -66,10 +70,23 @@ struct ChatView: View {
 
             Divider()
 
+            HStack {
+                Toggle("Write into document", isOn: $writing)
+                    .toggleStyle(.switch).controlSize(.mini).font(.caption)
+                    .help("Put each reply in at the cursor")
+                Spacer()
+                Text(LLM.provider == .automatic ? "Automatic" : LLM.model.isEmpty ? LLM.provider.title : LLM.model)
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Button { settings = true } label: { Image(systemName: "gearshape") }
+                    .buttonStyle(.borderless).help("AI Settings")
+            }
+            .padding(.horizontal, 8).padding(.top, 6)
+
             HStack(spacing: 8) {
-                TextField("Message...", text: $input)
+                TextField(writing ? "Describe what to write..." : "Message...", text: $input)
                     .textFieldStyle(.roundedBorder)
                     .onSubmit(send)   // Return sends (issue 21)
+                    .focused($typing)
                     .disabled(sending)
 
                 Button(action: send) {
@@ -79,9 +96,9 @@ struct ChatView: View {
             }
             .padding(8)
         }
-        #if os(macOS)
-        .frame(minHeight: 120, maxHeight: 300)
-        #endif
+        .sheet(isPresented: $settings) { LLMSettingsView() }
+        .onAppear { typing = true }   // the AI button lands you in the prompt
+
     }
 
     private func send() {
@@ -101,37 +118,12 @@ struct ChatView: View {
                 } else {
                     "Current .\(ext) file:\n\n\(document.text.prefix(4000))"
                 }
-                #if os(iOS)
-                let reply = try await Self.onDevice(context: context, question: text)
-                #else
-                let reply: String
-                if case .available = SystemLanguageModel.default.availability {
-                    reply = try await Self.onDevice(context: context, question: text)
-                } else {
-                    do { reply = try await Complete.chat(system: Self.instructions, user: context + "\n\nQuestion: " + text) }
-                    catch CompleteError.offline { throw Unavailable() }
-                }
-                #endif
+                let reply = try await LLM.chat(text, context: context)
+                if writing { insert(LLM.insertable(reply)) }
                 messages.append(Message(text: reply.trimmingCharacters(in: .whitespaces), isUser: false))
             } catch {
                 self.error = (error as? LocalizedError)?.errorDescription ?? "Failed to get response"
             }
         }
-    }
-
-    static let instructions = "You help with the file open in a plain text editor. Answer briefly and plainly."
-
-    struct Unavailable: LocalizedError {
-        #if os(iOS)
-        var errorDescription: String? { "Chat needs Apple Intelligence turned on in Settings." }
-        #else
-        var errorDescription: String? { "Chat needs Apple Intelligence (System Settings) or Ollama (ollama.com) running." }
-        #endif
-    }
-
-    static func onDevice(context: String, question: String) async throws -> String {
-        guard case .available = SystemLanguageModel.default.availability else { throw Unavailable() }
-        let session = LanguageModelSession(instructions: instructions)
-        return try await session.respond(to: context + "\n\nQuestion: " + question).content
     }
 }

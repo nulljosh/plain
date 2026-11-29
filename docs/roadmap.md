@@ -5,10 +5,35 @@
 - [ ] Refresh README screenshots from that QA run.
 - [ ] Landing footer animation: more variance and detail.
 - [ ] TUI (only a CLI exists: `plain <file>`, `plain stat`).
-- [ ] Ship 2.0.0 (graphite icon, blue caret, Files folder that persists, ⌘P quick open, ⇧⌘F find in folder, simpler toolbar, Agent on the right model) for iOS and Mac. Needs Xcode 26, so archive and upload from Joshua's Mac; Dad's Mac has Xcode 15.2. One submission a week: 1.1.0 went live 2026-11-29.
+- [ ] Ship 2.1.0 (graphite icon, blue caret, Files folder that persists, ⌘P quick open, ⇧⌘F find in folder, simpler toolbar, Agent on the right model) for iOS and Mac. Needs Xcode 26, so archive and upload from Joshua's Mac; Dad's Mac has Xcode 15.2. One submission a week: 1.1.0 went live 2026-11-29.
 - [ ] Windowed large-file mode: colour only the visible range so big files keep colour (profiled 2026-11-29, highlight is linear at 1.3 s/MB).
 
+## Horizons
+
+Where Plain goes after 2.x. The rules hold at every step: native, no web view, opens instantly, plain files on disk, your model or none.
+
+### v5: a code editor you can live in
+- The Agent edits across the folder: it proposes changes to several files and you review a diff before anything is written.
+- Colour only the visible range, so a 50 MB log keeps its colour and still types instantly.
+- iPad gets the folder: tree, ⌘P and ⇧⌘F through a picked folder.
+- Split panes and tabs that remember their layout per folder.
+- Git status in the tree (changed, new) and a diff view, read-only.
+- Go to Definition from a ctags-style index, no language server needed.
+
+### v10: your work, every device
+- One workspace across Mac, iPad and iPhone through iCloud Drive, with conflicts shown as a diff.
+- The Agent runs small jobs end to end: write the test, run it in the Terminal pane, fix what failed, show the diff.
+- Commands from `plain.json`: bind any shell command to a key, run it on the file or the selection.
+- Samantha (Turing) ships as a first-class local provider, no server to start.
+- Windows and Linux through the Kotlin Multiplatform port.
+
+### v100: the plain text computer
+- Notes, code, docs and mail drafts in one editor, all plain files you own.
+- Every model is local by default and fast enough to write alongside you as you type.
+- Plain still opens in under a second, and a file it saves is still just text.
+
 ## Done
+- 2026-11-29: 2.1.0. AI in the toolbar with your choice of model: Apple Intelligence, Ollama, Claude (your key, `claude-opus-5-5` default, server-side fallback on) or any OpenAI-compatible server such as Samantha (Turing) or LM Studio. Write into document puts replies at the cursor, code only; ⌘↩ writes at the cursor with any provider. On the Mac the AI lives in a right sidebar (⇧⌘K), Output and Terminal stay below (⌘J). Keys in the Keychain. Privacy policy and landing updated. QA'd live: Samantha wrote fib.py inside Plain.
 - 2026-11-29: 2.0.0. The Agent works on your text: it reads the selection (or the file), and each reply has Insert at Cursor, which replaces the selection as one undoable edit (Mac and iOS). README features cover the 1.2 to 2.0 work.
 - 2026-11-29: 1.9.0. File > Open Recent Folder keeps the last five folders as bookmarks; one that has gone is dropped from the list.
 - 2026-11-29: 1.8.0. Typing no longer recolours on every key (measured 1.3 s per MB): colour waits for a 250 ms pause, and files over 300 KB show "Large file: no colour". Open Folder… is ⌃⌘O in the File menu and shows the sidebar.

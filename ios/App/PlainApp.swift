@@ -25,7 +25,7 @@ struct PlainApp: App {
         DocumentGroup(newDocument: TextDocument()) { file in
             EditorView(document: file.$document, fileURL: file.fileURL)
         }
-        .defaultSize(width: 720, height: 640)
+        .defaultSize(width: 1000, height: 640)
         #if os(macOS)
         .commands { TextCommands() }
         #endif

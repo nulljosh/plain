@@ -123,6 +123,19 @@ final class CompleteTests: XCTestCase {
         do { _ = try await Complete.fill(prefix: "x", suffix: ""); XCTFail("should throw") }
         catch { XCTAssertEqual(error.localizedDescription, CompleteError.offline.localizedDescription) }
     }
+    func testInsertable() {
+        XCTAssertEqual(LLM.insertable("Sure:\n```python\ndef f():\n    return 1\n```\nDone."), "def f():\n    return 1\n")
+        XCTAssertEqual(LLM.insertable("```\na\n```\ntext\n```\nb\n```"), "a\n\nb\n")
+        XCTAssertEqual(LLM.insertable("just words"), "just words")
+        XCTAssertEqual(LLM.insertable("UNKNOWN"), "UNKNOWN")
+    }
+    func testProviders() {
+        XCTAssertEqual(LLMProvider.claude.defaultModel, "claude-opus-5-5")
+        XCTAssertTrue(LLMProvider.claude.needsKey && LLMProvider.custom.needsKey)
+        XCTAssertFalse(LLMProvider.apple.needsKey || LLMProvider.ollama.needsKey || LLMProvider.automatic.needsKey)
+        XCTAssertTrue(LLMError.noKey("Claude").localizedDescription.contains("AI Settings"))
+        XCTAssertEqual(LLMError.http(401, "").localizedDescription, "The API key was rejected.")
+    }
     func testPickModel() {
         let base = "qwen2.5-coder:1.5b-base"
         XCTAssertEqual(Complete.pick([base, "llama3.2:latest"], wanted: base, chat: false), base)

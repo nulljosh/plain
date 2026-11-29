@@ -25,6 +25,7 @@ struct EditorView: View {
     // Files sidebar and the Agent/Output/Terminal panel start hidden (issue 25): ⌃⌘S and ⌘J.
     @AppStorage("showFiles") private var showFiles = false
     @AppStorage("showPanel") private var showPanel = false
+    @AppStorage("showAgent") private var showAgent = false
     @State private var quickOpening = false
     @State private var searchingFolder = false
     #endif
@@ -60,6 +61,11 @@ struct EditorView: View {
             if showFiles { FileListView(near: fileURL) }
             macosContent
         }
+        // AI on the right (tall and narrow suits a chat), Output and Terminal under the code (wide lines).
+        .inspector(isPresented: $showAgent) {
+            ChatView(document: $document, selection: { selectedText }, insert: insertAtCaret)
+                .inspectorColumnWidth(min: 260, ideal: 340, max: 520)
+        }
         .background { panelShortcuts }
         .sheet(isPresented: $quickOpening) { QuickOpenSheet(near: fileURL) }
         .sheet(isPresented: $searchingFolder) { FolderSearchSheet(near: fileURL) }
@@ -80,8 +86,6 @@ struct EditorView: View {
             if showPanel {
                 Divider()
                 TabView {
-                    ChatView(document: $document, selection: { selectedText }, insert: insertAtCaret)
-                        .tabItem { Label("Agent", systemImage: "bubble.left") }
                     OutputPane(document: $document)
                         .tabItem { Label("Output", systemImage: "square.and.pencil") }
                     TerminalPane()
@@ -179,12 +183,13 @@ struct EditorView: View {
         }
     }
 
-    /// ⌃⌘S, ⌘J, ⌘P (quick open), ⇧⌘F (find in folder) and ⌘↩ (complete at the cursor with the local model, code only). Invisible buttons, so the shortcut works without opening a menu and fires once.
+    /// ⌃⌘S, ⌘J, ⇧⌘K (AI), ⌘P (quick open), ⇧⌘F (find in folder) and ⌘↩ . Invisible buttons, so the shortcut works without opening a menu and fires once.
     private var panelShortcuts: some View {
         Group {
             Button("Files") { showFiles.toggle() }.keyboardShortcut("s", modifiers: [.control, .command])
             Button("Panel") { showPanel.toggle() }.keyboardShortcut("j", modifiers: .command)
-            Button("Complete") { if type.kind == .code { complete() } }.keyboardShortcut(.return, modifiers: .command)
+            Button("AI") { showAgent.toggle() }.keyboardShortcut("k", modifiers: [.command, .shift])
+            Button("Complete") { complete() }.keyboardShortcut(.return, modifiers: .command)
             Button("Quick Open") { quickOpening = true }.keyboardShortcut("p", modifiers: .command)
             Button("Find in Folder") { searchingFolder = true }.keyboardShortcut("f", modifiers: [.command, .shift])
         }
@@ -255,7 +260,7 @@ struct EditorView: View {
         jump(to: n)
     }
 
-    // Ask the local model to fill in at the cursor. Inserts at wherever the cursor is when the answer arrives.
+    // Ask the AI model (AI Settings) to write at the cursor. Inserts at wherever the cursor is when the answer arrives.
     private func complete() {
         guard !completing, case .insertionPoint(let i) = selection.indices(in: text) else { return }
         let s = String(text.characters)
@@ -264,7 +269,7 @@ struct EditorView: View {
         Task {
             defer { completing = false }
             do {
-                let out = try await Complete.fill(prefix: String(s[..<k]), suffix: String(s[k...]))
+                let out = try await LLM.fill(prefix: String(s[..<k]), suffix: String(s[k...]), ext: type.preferredFilenameExtension ?? "txt")
                 guard case .insertionPoint(let j) = selection.indices(in: text) else { return }
                 text.transform(updating: &selection) { $0.insert(AttributedString(out), at: j) }
             } catch {
@@ -332,12 +337,12 @@ struct EditorView: View {
         .accessibilityIdentifier("formatMenu")
     }
 
-    /// Find, View, Text Tools. Size and font sit in the View menu on iOS and the Text menu bar menu on the Mac.
+    /// AI, Find, View, Text Tools. Size and font sit in the View menu on iOS and the Text menu bar menu on the Mac.
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItemGroup {
             #if os(iOS)
-            Button { chatting = true } label: { Label("Agent", systemImage: "bubble.left") }
+            Button { chatting = true } label: { Label("AI", systemImage: "sparkles") }
             Button { controller.find() } label: { Label("Find and Replace", systemImage: "magnifyingglass") }
                 .disabled(previewing)
             Menu {
@@ -355,6 +360,8 @@ struct EditorView: View {
                 Button { fontSize = max(9, fontSize - 1) } label: { Label("Smaller", systemImage: "textformat.size.smaller") }
             } label: { Label("View", systemImage: "sidebar.squares.left") }
             #else
+            Button { showAgent.toggle() } label: { Label("AI", systemImage: "sparkles") }
+                .help("Ask or write with AI (⇧⌘K); ⌘↩ writes at the cursor")
             Button { finding.toggle() } label: { Label("Find and Replace", systemImage: "magnifyingglass") }
                 .help("Find and replace")
             Menu {
@@ -368,7 +375,8 @@ struct EditorView: View {
                 Button { quickOpening = true } label: { Label("Quick Open  ⌘P", systemImage: "magnifyingglass.circle") }
                 Button { searchingFolder = true } label: { Label("Find in Folder  ⇧⌘F", systemImage: "doc.text.magnifyingglass") }
                 Toggle(isOn: $showFiles) { Label("Files  ⌃⌘S", systemImage: "sidebar.left") }
-                Toggle(isOn: $showPanel) { Label("Agent, Output, Terminal  ⌘J", systemImage: "rectangle.bottomthird.inset.filled") }
+                Toggle(isOn: $showAgent) { Label("AI  ⇧⌘K", systemImage: "sidebar.right") }
+                Toggle(isOn: $showPanel) { Label("Output, Terminal  ⌘J", systemImage: "rectangle.bottomthird.inset.filled") }
             } label: { Label("View", systemImage: "sidebar.squares.left") }
                 .help("Go to Line, Outline, Markdown Preview, Files, Panel")
             #endif

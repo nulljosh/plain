@@ -56,7 +56,7 @@
   <div class="wrap center hero-copy">
     <p class="label">Plaintxt</p>
     <h1>Just type.</h1>
-    <p class="lead">A text editor for Mac, iPhone and iPad. Free.</p>
+    <p class="lead">A text editor for Mac, iPhone and iPad, with the AI you pick. Free.</p>
     <div class="cta">
       <a class="btn btn-solid" href="https://apps.apple.com/app/id6809841903">Get it free</a>
       <a class="btn btn-ghost" href="#features">Learn more</a>
@@ -75,11 +75,24 @@
   </div>
   <div class="cells">
     <article class="cell reveal"><p class="label">Colour</p><h3>Plain text stays plain</h3><p>Markdown and code get colour as attributes on the same string, not a rendering layer.</p></article>
-    <article class="cell reveal"><p class="label">Complete</p><h3>Help on your own machine</h3><p>Press ⌘↩ in a code file and a local Ollama model fills in at the cursor. Nothing leaves the computer.</p></article>
+    <article class="cell reveal"><p class="label">AI</p><h3>Your model, in the toolbar</h3><p>Ask about the file, or let the model write straight into it. Claude, Samantha, Ollama, LM Studio or Apple's on-device model. ⌘↩ writes at the cursor.</p></article>
     <article class="cell reveal"><p class="label">Settings</p><h3>Settings are a text file</h3><p>plain.json holds the font, the model and five colours as hex. Edit, save, done.</p></article>
-    <article class="cell reveal"><p class="label">IDE</p><h3>Files, tabs, chat</h3><p>On the Mac: your repo in a sidebar, tabs, format on save, and chat that sees the open file.</p></article>
+    <article class="cell reveal"><p class="label">IDE</p><h3>A folder, not just a file</h3><p>On the Mac: a folder tree, ⌘P quick open, ⇧⌘F find in folder, recent folders and tabs.</p></article>
     <article class="cell reveal"><p class="label">Build</p><h3>Build, test, terminal</h3><p>Run Swift and Python tests and shell commands in the output pane.</p></article>
-    <article class="cell reveal"><p class="label">Private</p><h3>No accounts, no network</h3><p>Plaintxt never talks to a server. Your file is the only thing on disk.</p></article>
+    <article class="cell reveal"><p class="label">Private</p><h3>No accounts</h3><p>Your text leaves the machine only if you pick a cloud model. Local models and Apple's keep it all on the device. API keys stay in the Keychain.</p></article>
+  </div>
+</section>
+
+<section class="sec field" id="ai">
+  <div class="wrap center">
+    <div class="reveal">
+      <p class="label">Write with AI</p>
+      <h2>Bring your own model</h2>
+      <p class="body">Turn on Write into document, say what you want, and the model types it in at the cursor. Only the code lands in the file, never the chatter around it. Here Samantha, a small model running on this Mac, writes a Python function into an empty file.</p>
+    </div>
+  </div>
+  <div class="stage reveal">
+    <img src="screenshots/mac-ai.png" alt="Plaintxt on the Mac: Samantha, a local model, has written a Fibonacci function into fib.py" width="720" height="640" loading="lazy" style="display:block;max-width:100%;height:auto;margin:0 auto;border-radius:12px;box-shadow:0 24px 60px -20px rgba(0,0,0,.35)">
   </div>
 </section>
 
@@ -151,14 +164,14 @@
   </div>
 </section>
 
-<section class="faq" id="faq"><style>.faq{max-width:720px;margin:0 auto;padding:64px 20px}.faq h2{font-size:28px;line-height:1.2;font-weight:600;margin:0 0 20px}.faq details{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:16px 0}.faq details:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";opacity:.6}.faq details[open] summary::after{content:"\2212"}.faq p{margin:12px 0 0;opacity:.75;line-height:1.5}</style><h2>FAQ</h2><details><summary>What is Plaintxt?</summary><p>A plain text editor and agent IDE for Mac, iPhone and iPad. Open a text, Markdown or code file, type, done.</p></details><details><summary>What does it handle for me?</summary><p>Autosave, undo, iCloud and versions come from the system.</p></details><details><summary>Is there a command line tool?</summary><p>Yes, there is one alongside the apps.</p></details><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Plaintxt?", "acceptedAnswer": {"@type": "Answer", "text": "A plain text editor and agent IDE for Mac, iPhone and iPad. Open a text, Markdown or code file, type, done."}}, {"@type": "Question", "name": "What does it handle for me?", "acceptedAnswer": {"@type": "Answer", "text": "Autosave, undo, iCloud and versions come from the system."}}, {"@type": "Question", "name": "Is there a command line tool?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, there is one alongside the apps."}}]}</script></section>
+<section class="faq" id="faq"><style>.faq{max-width:720px;margin:0 auto;padding:64px 20px}.faq h2{font-size:28px;line-height:1.2;font-weight:600;margin:0 0 20px}.faq details{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:16px 0}.faq details:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";opacity:.6}.faq details[open] summary::after{content:"\2212"}.faq p{margin:12px 0 0;opacity:.75;line-height:1.5}</style><h2>FAQ</h2><details><summary>What is Plaintxt?</summary><p>A plain text editor and agent IDE for Mac, iPhone and iPad. Open a text, Markdown or code file, type, done.</p></details><details><summary>What does it handle for me?</summary><p>Autosave, undo, iCloud and versions come from the system.</p></details><details><summary>Which AI models does it work with?</summary><p>Claude with your API key, Ollama on your Mac, Apple Intelligence, or any server with an OpenAI-style chat API, like LM Studio, llama.cpp or Samantha. Pick one in AI Settings. Nothing is sent anywhere until you do.</p></details><details><summary>Is there a command line tool?</summary><p>Yes, there is one alongside the apps.</p></details><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Plaintxt?", "acceptedAnswer": {"@type": "Answer", "text": "A plain text editor and agent IDE for Mac, iPhone and iPad. Open a text, Markdown or code file, type, done."}}, {"@type": "Question", "name": "What does it handle for me?", "acceptedAnswer": {"@type": "Answer", "text": "Autosave, undo, iCloud and versions come from the system."}}, {"@type": "Question", "name": "Which AI models does it work with?", "acceptedAnswer": {"@type": "Answer", "text": "Claude with your API key, Ollama on your Mac, Apple Intelligence, or any server with an OpenAI-style chat API, like LM Studio, llama.cpp or Samantha. Pick one in AI Settings. Nothing is sent anywhere until you do."}}, {"@type": "Question", "name": "Is there a command line tool?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, there is one alongside the apps."}}]}</script></section>
 </main>
 
 <footer class="foot" id="footer">
   <div class="foot-top">
     <div class="foot-brand"><img src="icon.svg" alt="" width="40" height="40"><b>Plaintxt</b><p>Open a file. Type. Done.</p></div>
     <nav class="foot-cols" aria-label="Footer">
-      <div><p class="label">Plaintxt</p><a href="#features">Why</a><a href="#cli">CLI</a><a href="#get">Platforms</a></div>
+      <div><p class="label">Plaintxt</p><a href="#features">Why</a><a href="#ai">AI</a><a href="#cli">CLI</a><a href="#get">Platforms</a></div>
       <div><p class="label">Source</p><a href="https://github.com/nulljosh/plain">GitHub</a><a href="https://github.com/nulljosh/plain/releases">Releases</a><a href="https://jaybulb.com/docs.html#plain">Docs</a><a href="privacy.html">Privacy</a></div>
       <div><p class="label">More</p><a href="mailto:trommatic@icloud.com?subject=Plaintxt">Feedback</a><a href="https://jaybulb.com">More apps</a><a href="#top">Back to top</a></div>
     </nav>
