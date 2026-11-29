@@ -225,6 +225,14 @@ final class MarkdownPreviewTests: XCTestCase {
     }
     func testNeverChangesInput() { let t = "# x\n- y"; _ = MarkdownPreview.blocks(t); XCTAssertEqual(t, "# x\n- y") }
 
+    func testFolderSearchLines() {
+        let hits = FolderSearch.lines(in: "let a = 1\n  Let B = 2\nnone\nlet c", matching: "let", path: "x.swift", limit: 2)
+        XCTAssertEqual(hits.map(\.line), [1, 2])                  // case-insensitive, stops at the limit
+        XCTAssertEqual(hits[1].text, "Let B = 2")                 // trimmed
+        XCTAssertEqual(hits[0].id, "x.swift:1")
+        XCTAssertTrue(FolderSearch.lines(in: "abc", matching: "").isEmpty)
+        XCTAssertTrue(FolderSearch.lines(in: "abc", matching: "z").isEmpty)
+    }
     func testQuickOpenRank() {
         let files = ["README.md", "ios/App/EditorView.swift", "ios/App/Stats.swift", "docs/roadmap.md", "cli/main.swift"]
         XCTAssertEqual(QuickOpen.rank("stats", in: files).first, "ios/App/Stats.swift")       // name prefix

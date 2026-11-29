@@ -25,6 +25,7 @@ struct EditorView: View {
     @AppStorage("showFiles") private var showFiles = false
     @AppStorage("showPanel") private var showPanel = false
     @State private var quickOpening = false
+    @State private var searchingFolder = false
     #endif
     #if os(iOS)
     @AppStorage("tabWidth") private var tabWidth = 4.0
@@ -60,6 +61,7 @@ struct EditorView: View {
         }
         .background { panelShortcuts }
         .sheet(isPresented: $quickOpening) { QuickOpenSheet(near: fileURL) }
+        .sheet(isPresented: $searchingFolder) { FolderSearchSheet(near: fileURL) }
         #else
         editorPane
         #endif
@@ -170,13 +172,14 @@ struct EditorView: View {
         }
     }
 
-    /// ⌃⌘S, ⌘J, ⌘P (quick open) and ⌘↩ (complete at the cursor with the local model, code only). Invisible buttons, so the shortcut works without opening a menu and fires once.
+    /// ⌃⌘S, ⌘J, ⌘P (quick open), ⇧⌘F (find in folder) and ⌘↩ (complete at the cursor with the local model, code only). Invisible buttons, so the shortcut works without opening a menu and fires once.
     private var panelShortcuts: some View {
         Group {
             Button("Files") { showFiles.toggle() }.keyboardShortcut("s", modifiers: [.control, .command])
             Button("Panel") { showPanel.toggle() }.keyboardShortcut("j", modifiers: .command)
             Button("Complete") { if type.kind == .code { complete() } }.keyboardShortcut(.return, modifiers: .command)
             Button("Quick Open") { quickOpening = true }.keyboardShortcut("p", modifiers: .command)
+            Button("Find in Folder") { searchingFolder = true }.keyboardShortcut("f", modifiers: [.command, .shift])
         }
         .opacity(0)
         .accessibilityHidden(true)
@@ -324,6 +327,7 @@ struct EditorView: View {
                 Toggle(isOn: $previewing) { Label("Markdown Preview", systemImage: "doc.richtext") }
                 Divider()
                 Button { quickOpening = true } label: { Label("Quick Open  ⌘P", systemImage: "magnifyingglass.circle") }
+                Button { searchingFolder = true } label: { Label("Find in Folder  ⇧⌘F", systemImage: "doc.text.magnifyingglass") }
                 Toggle(isOn: $showFiles) { Label("Files  ⌃⌘S", systemImage: "sidebar.left") }
                 Toggle(isOn: $showPanel) { Label("Agent, Output, Terminal  ⌘J", systemImage: "rectangle.bottomthird.inset.filled") }
             } label: { Label("View", systemImage: "sidebar.squares.left") }
