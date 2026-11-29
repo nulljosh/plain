@@ -1,7 +1,6 @@
 # Plain roadmap
 
 ## Next
-- [ ] Landing footer animation: more variance and detail.
 - [ ] TUI (only a CLI exists: `plain <file>`, `plain stat`).
 - [ ] Submit iOS and Mac for App Review. Builds 202611291140 (2.0.0) are uploaded, but the one-submission-a-week gate holds them and the repo is already at 2.4.0, so upload the newest build first. Archive from Joshua's Mac (Xcode 26). Store 1.1.0 is live on both.
 - [ ] Windowed large-file mode: colour only the visible range so big files keep colour (profiled 2026-11-29, highlight is linear at 1.3 s/MB).
