@@ -18,6 +18,8 @@ struct EditorView: View {
     @AppStorage("showLineNumbers") private var showLineNumbers = false
     /// Never saved yet: colour follows what the text looks like (issue 23).
     private let untitled: Bool
+    /// Where the file lives; the Files sidebar opens its folder picker there.
+    private let fileURL: URL?
     #if os(macOS)
     // Files sidebar and the Agent/Output/Terminal panel start hidden (issue 25): ⌃⌘S and ⌘J.
     @AppStorage("showFiles") private var showFiles = false
@@ -36,9 +38,10 @@ struct EditorView: View {
 
     // Colour once, before the editor ever sees the string: no programmatic edit on open, so no
     // "Edited" flag and no cursor reset when a Mac tab comes back.
-    init(document: Binding<TextDocument>, untitled: Bool = false) {
+    init(document: Binding<TextDocument>, fileURL: URL? = nil) {
         _document = document
-        self.untitled = untitled
+        self.fileURL = fileURL
+        self.untitled = fileURL == nil
         #if os(macOS)
         let d = UserDefaults.standard
         let t = document.wrappedValue
@@ -51,7 +54,7 @@ struct EditorView: View {
     var body: some View {
         #if os(macOS)
         HSplitView {
-            if showFiles { FileListView(document: $document) }
+            if showFiles { FileListView(near: fileURL) }
             macosContent
         }
         .background { panelShortcuts }

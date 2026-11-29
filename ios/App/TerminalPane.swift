@@ -57,7 +57,7 @@ struct TerminalPane: View {
             let task = Process()
             task.executableURL = URL(fileURLWithPath: "/bin/bash")
             task.arguments = ["-c", cmd]
-            task.currentDirectoryURL = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            task.currentDirectoryURL = Workspace.folder ?? FileManager.default.homeDirectoryForCurrentUser  // the Files folder, else the sandbox home
 
             let pipe = Pipe()
             let errPipe = Pipe()

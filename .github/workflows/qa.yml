@@ -26,12 +26,40 @@ jobs:
           mkdir -p shots; APP="$PWD/dd/Build/Products/Debug/Plain.app"
           shot() { sleep "${2:-2}"; screencapture -x "shots/$1.png"; echo "shot $1"; }
           key() { osascript -e "tell application \"System Events\" to $1"; }
+          # ax button "<title>" clicks a button by its title; ax field focuses the first text field (Agent's Message box).
+          cat > /tmp/ax.applescript <<'AS'
+          on run argv
+            set kind to item 1 of argv
+            set label to ""
+            if (count of argv) > 1 then set label to item 2 of argv
+            tell application "System Events" to tell (first process whose frontmost is true)
+              repeat with e in (entire contents of window 1)
+                try
+                  if kind is "button" and class of e is button and name of e is label then
+                    click e
+                    return "clicked " & label
+                  else if kind is "field" and class of e is text field then
+                    set focused of e to true
+                    return "focused field"
+                  end if
+                end try
+              end repeat
+            end tell
+            return "not found " & kind & " " & label
+          end run
+          AS
+          ax() { osascript /tmp/ax.applescript "$@"; }
           cp ios/App/Stats.swift /tmp/Stats.swift
+          mkdir -p /tmp/qa/docs && cp README.md /tmp/qa/ && cp ios/App/Stats.swift /tmp/qa/ && cp docs/roadmap.md /tmp/qa/docs/
           open -a "$APP" /tmp/Stats.swift; sleep 8; osascript -e "tell application \"$APP\" to activate"
           shot 1-open-panels-hidden 3
           key 'keystroke "j" using command down'; shot 2-cmd-j-panel
-          key 'keystroke "s" using {control down, command down}'; shot 3-ctrl-cmd-s-files
-          key 'keystroke "hello"'; key 'key code 36'; shot 4-agent-return
+          key 'keystroke "s" using {control down, command down}'; shot 3-files-no-folder
+          ax button "Open Folder…"; shot 3b-open-panel 3
+          key 'keystroke "g" using {shift down, command down}'; sleep 1
+          key 'keystroke "/tmp/qa"'; key 'key code 36'; sleep 2; key 'key code 36'
+          shot 3c-files-listed 3
+          ax field; key 'keystroke "hello"'; key 'key code 36'; shot 4-agent-return 5
           key 'keystroke "n" using command down'; sleep 2
           key 'keystroke "# Notes"'; key 'key code 36'; key 'keystroke "- one **bold** item"'
           shot 5-untitled-markdown-coloured
@@ -39,7 +67,9 @@ jobs:
           key 'keystroke "qa-note"'; key 'key code 36'; sleep 3
           find ~ -maxdepth 6 -name 'qa-note*' 2>/dev/null | head -3 | tee shots/saved.txt
           shot 7-after-save
-          exit 0
+          # Fail the run when nothing got saved (issue 22); the shots cover the rest by eye.
+          test -s shots/saved.txt || { echo "::error::Cmd-S on Untitled saved no file"; exit 1; }
+          grep -q "Notes" "$(head -1 shots/saved.txt)" || { echo "::error::saved file is missing the typed text"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: qa-shots, path: shots, if-no-files-found: error }

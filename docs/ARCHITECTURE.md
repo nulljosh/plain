@@ -23,7 +23,7 @@ Plain is a native text editor for Mac, iPhone and iPad, plus a command line tool
 | `ChatView.swift` | Agent chat about the file. Mac uses Ollama, iOS the on-device model. Return sends. |
 | `OutputPane.swift` | Mac panel: output for the open file. |
 | `TerminalPane.swift` | Mac panel: a shell. |
-| `FileListView.swift` | Mac sidebar: the repo's files. |
+| `FileListView.swift` | Mac sidebar: the files in a folder you pick (sandbox grant via the Open panel). |
 | `Intents.swift` | Shortcuts actions. |
 
 ## Command line (`cli/`)

@@ -1,72 +1,104 @@
-// File browser sidebar. Lists git ls-files from repo root. Click to open in new tab.
-// ponytail: static list, reads once on appear. Re-scan if user navigates. macOS only.
+// Mac sidebar: the files in a folder you pick. Click one to open it in its own tab.
+// The app is sandboxed, so it can read only what the user chose in an Open panel: the old version ran
+// `git ls-files` from the process's working directory, which is "/" for an app opened from Finder, so the
+// list was always empty. Now the panel starts next to the open file and the grant covers the whole folder.
+// ponytail: the grant lasts until the app quits; save a security-scoped bookmark if people want it remembered.
 
 import SwiftUI
 import Foundation
 
 #if os(macOS)
+enum Workspace {
+    /// The picked folder, shared by every window. Nil after a relaunch (the grant is gone) until picked again.
+    static var folder: URL? {
+        guard let path = UserDefaults.standard.string(forKey: "filesFolder"),
+              FileManager.default.isReadableFile(atPath: path) else { return nil }
+        return URL(fileURLWithPath: path)
+    }
+
+    /// Every file under `root`, relative paths, sorted. Skips hidden files, packages and build output.
+    // ponytail: capped at 5000 files, no live updates; reopen the folder to rescan.
+    static func files(in root: URL) -> [String] {
+        let base = root.resolvingSymlinksInPath().path + "/"
+        let skip: Set<String> = ["node_modules", "build", "DerivedData", ".build", "Pods"]
+        guard let walk = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.isDirectoryKey],
+                                                        options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return [] }
+        var out: [String] = []
+        for case let url as URL in walk {
+            if skip.contains(url.lastPathComponent) { walk.skipDescendants(); continue }
+            if (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true { continue }
+            let path = url.resolvingSymlinksInPath().path
+            out.append(path.hasPrefix(base) ? String(path.dropFirst(base.count)) : url.lastPathComponent)
+            if out.count >= 5000 { break }
+        }
+        return out.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+}
+
 struct FileListView: View {
-    @Binding var document: TextDocument
+    /// The open file, so the Open panel starts in its folder.
+    let near: URL?
+    @AppStorage("filesFolder") private var folderPath = ""
     @State private var files: [String] = []
 
     var body: some View {
         VStack(spacing: 0) {
-            Text("Files")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(8)
-                .background(.bar)
+            HStack {
+                Text(folderPath.isEmpty ? "Files" : (folderPath as NSString).lastPathComponent)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Spacer()
+                Button(action: pick) { Image(systemName: "folder") }
+                    .buttonStyle(.borderless)
+                    .help("Open Folder…")
+            }
+            .padding(8)
+            .background(.bar)
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(files, id: \.self) { file in
-                        FileRow(path: file, action: { openFile(file) })
-                    }
+            if Workspace.folder == nil {
+                VStack(spacing: 8) {
+                    Text("No folder open").font(.caption).foregroundStyle(.secondary)
+                    Button("Open Folder…", action: pick).controlSize(.small)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 4)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        ForEach(files, id: \.self) { file in
+                            FileRow(path: file, action: { open(file) })
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 4)
+                }
             }
         }
-        .frame(minWidth: 120, maxWidth: 200)
-        .onAppear { loadFiles() }
+        .frame(minWidth: 120, maxWidth: 240)
+        .onAppear(perform: load)
+        .onChange(of: folderPath) { load() }
     }
 
-    private func loadFiles() {
-        guard let root = gitRoot() else { return }
-        let task = Process()
-        task.currentDirectoryURL = URL(fileURLWithPath: root)
-        task.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-        task.arguments = ["ls-files"]
-        let pipe = Pipe()
-        task.standardOutput = pipe
-        guard (try? task.run()) != nil else { return }
-        task.waitUntilExit()
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        files = String(data: data, encoding: .utf8)?
-            .split(separator: "\n")
-            .map(String.init)
-            .sorted() ?? []
+    private func load() {
+        files = Workspace.folder.map(Workspace.files(in:)) ?? []
     }
 
-    private func openFile(_ path: String) {
-        guard let root = gitRoot() else { return }
-        let fileURL = URL(fileURLWithPath: root).appendingPathComponent(path)
-        NSDocumentController.shared.openDocument(withContentsOf: fileURL, display: true) { _, _, _ in }
+    private func pick() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.prompt = "Open"
+        panel.directoryURL = Workspace.folder ?? near?.deletingLastPathComponent()
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        if url.path == folderPath { load() } else { folderPath = url.path }
     }
 
-    private func gitRoot() -> String? {
-        var dir = FileManager.default.currentDirectoryPath
-        while dir != "/" {
-            if FileManager.default.fileExists(atPath: "\(dir)/.git") { return dir }
-            dir = (dir as NSString).deletingLastPathComponent
-        }
-        return nil
+    private func open(_ path: String) {
+        guard let root = Workspace.folder else { return }
+        NSDocumentController.shared.openDocument(withContentsOf: root.appendingPathComponent(path), display: true) { _, _, _ in }
     }
 }
-#endif
 
-#if os(macOS)
 private struct FileRow: View {
     let path: String
     let action: () -> Void
@@ -84,14 +116,14 @@ private struct FileRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(4)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .help(path)
     }
 
     private var iconName: String {
-        let ext = (path as NSString).pathExtension
-        switch ext {
+        switch (path as NSString).pathExtension {
         case "swift": return "s.square"
         case "py": return "p.square"
         case "js", "ts": return "j.square"
