@@ -1,6 +1,6 @@
 # Plain
 
-v1.0.0, plain text editor. SwiftUI `DocumentGroup` + `TextEditor`, one xcodegen target for iOS and macOS, plus a CLI. No web build. Syntax highlighting (regex + tree-sitter ready), on-save formatting (prettier/black/swiftformat).
+v1.1.0 live (iOS + Mac, ASC 6809841903, store name Plaintxt), 1.1.1 in prep. Plain text editor. SwiftUI `DocumentGroup` + `TextEditor`, one xcodegen target for iOS and macOS, plus a CLI. No web build. Syntax highlighting (regex + tree-sitter ready), on-save formatting (prettier/black/swiftformat).
 
 ## Files
 
@@ -28,4 +28,4 @@ swiftc -O -o plain ios/App/Stats.swift cli/main.swift
 - Never add an editor layer. If a feature needs `NSTextView`/`UITextView`, wrap via `NSViewRepresentable`/`UIViewRepresentable`, keep `TextDocument` untouched.
 - Monospace only inside the editor, and only when the user toggles it. Chrome stays system sans.
 - Formatting is macOS only (Process API unavailable on iOS). Falls back gracefully on missing tools; save never fails.
-- ASC record not created yet. Run asc-name-creator before creating one; "Plain" is probably taken.
+- ASC app 6809841903, store name "Plaintxt" ("Plain" was taken). Repo and folder are `plain`, never `plaintxt`.

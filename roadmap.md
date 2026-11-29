@@ -1,6 +1,8 @@
 # Plain roadmap
 
 ## Next
+- [ ] Ship 1.1.1 (graphite icon, blue caret) for iOS and Mac. Needs Xcode 26, so archive and upload from Joshua's Mac; Dad's Mac has Xcode 15.2. One submission a week: 1.1.0 went live 2026-11-29.
+- [ ] Cmd-P quick open by filename; windowed large-file mode.
 
 ## Done
 - 2026-10-05: iOS gets line numbers with a gutter that follows the text, Go to Line, an outline of headings and symbols that jumps the caret, and a read-only Markdown preview (side by side on iPad). The iOS editor is now a wrapped UITextView; TextDocument is unchanged. Unit tests for the line math, outline and preview parsing.
@@ -31,7 +33,6 @@
 - Stack is Swift: SwiftUI shell, UITextView through UIViewRepresentable. Keep it. Profile a very large file before changing anything.
 
 ## Stashed 2026-11-07
-- [ ] Next App Store version: the Mac 1.0.0 support and marketing URLs still point at plain.heyitsmejosh.com (heyitsmejosh.com lapsed, the link is dead; App Review can reject on it). Set both to https://plaintxt.jaybulb.com in the new version's localizations. Live versions cannot be edited.
 
 ## Ingested 2026-11-13
 - [ ] Note was the title only ("Plaintxt"), written in a run of App Review status checks. Report its review status. Last known (2026-11-08): iOS 1.1.0 in on its last try. Could not re-pull today: the asc API is blocked by an unaccepted Apple agreement (see vault blocked-on-joshua.md).
