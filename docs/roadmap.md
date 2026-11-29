@@ -1,99 +1,80 @@
 # Plain roadmap
 
-## Next
-- [ ] TUI (only a CLI exists: `plain <file>`, `plain stat`).
-- [ ] Submit iOS and Mac for App Review. Builds 202611291140 (2.0.0) are uploaded, but the one-submission-a-week gate holds them and the repo is already at 2.4.0, so upload the newest build first. Archive from Joshua's Mac (Xcode 26). Store 1.1.0 is live on both.
-- [ ] Windowed large-file mode: colour only the visible range so big files keep colour (profiled 2026-11-29, highlight is linear at 1.3 s/MB).
+Native, no web view, opens instantly, plain files on disk, your model or none. Every row below is one shippable
+minor release: built on Mac and iOS where it applies, tested, QA'd in the cloud (GitHub Actions), tagged and pushed.
 
-## UI gaps (mobbin, 2026-11-29)
+## Now
+- [ ] **3.0.0: runs on macOS 14 and iOS 17** (was 26). Builds clean at the new floor; Apple Intelligence is weak-linked
+  and simply unavailable before 26. Ship once the cloud job has launched it on macOS 14 and 15.
+- [ ] **App Review** for the newest build, iOS and Mac (#32). Held by the one-submission-a-week gate; 2.0.0 drafts exist
+  on App Store Connect with working support, marketing and privacy URLs. Upload the newest build first.
 
-From the App Store screens of Runestone, Textastic, Drafts, iA Writer, Bear, Kodex, CotEditor, BBEdit, Obsidian and Ulysses. One row per minor release; daily-touch first.
-
-| Gap | Who has it | Size | Status |
+## 3.x: the editor, finished
+| Version | What ships | Size | Issue |
 |---|---|---|---|
-| AI sheet: empty state, title "AI", tidy toggle row | Drafts, Bear (every pane has an empty state) | S | Done 2.2.0 |
-| Caret position (Ln, Col) in the footer | Runestone, Textastic, CotEditor | S | Done 2.2.0 |
-| Undo and redo in the iOS key row | Runestone, Drafts, Textastic | S | Done 2.4.0 |
-| Line numbers on by default for code | Runestone, Textastic, Kodex | S | Done 2.4.0 |
-| Auto-close brackets and quotes | Runestone, Textastic, Kodex | M | Done 2.8.0 |
-| Highlight the current line on the Mac | Runestone, CotEditor, BBEdit | S | |
-| Themes: a few named colour sets, light and dark | Textastic, Drafts, Runestone, iA Writer | M | Done 2.7.0 |
-| Regex in Find in Folder, and on iPad | Textastic, BBEdit | M | Done 2.6.0 (Mac; iPad has no folder yet) |
-| Show invisibles and a page guide | Runestone, CotEditor, BBEdit | S | |
-| Open-file tabs on iPad | Textastic, Kodex | L | |
+| 3.1 | Current line highlight on the Mac, and its number set bold in the gutter (iOS has the band already) | S | |
+| 3.2 | Show invisibles (tabs, spaces, line ends) and a page guide at a column set in plain.json | S | |
+| 3.3 | Big files keep their colour: colour only the visible range above 300 KB, recolour on scroll | M | #33 |
+| 3.4 | Replace in Folder: preview every change, then apply as one undoable step per file | M | |
+| 3.5 | Go to Definition (⌘-click) from a symbol index of the open folder, no language server | M | |
+| 3.6 | Git status in the Files tree (changed, new) read from the folder's own .git | M | |
+| 3.7 | Diff view: the file against its last save, read-only, side by side | M | |
+| 3.8 | iPad gets the folder: pick one, file tree, ⌘P and ⇧⌘F | L | |
+| 3.9 | Tabs and split panes that remember their layout per folder (Mac), open-file tabs (iPad) | L | |
 
-## Horizons
+## 4.x: the Agent works across files
+| Version | What ships | Size |
+|---|---|---|
+| 4.0 | The Agent proposes edits to several files at once; you review a diff before anything is written | L |
+| 4.1 | Agent tools: read a file, search the folder, list the tree (read-only, always on) | M |
+| 4.2 | Streaming replies for every provider, with a Stop button | M |
+| 4.3 | Agent can run a command in the Terminal pane, only after you press Run on it | M |
+| 4.4 | Commands in plain.json: bind any shell command to a key, run it on the file or selection | M |
+| 4.5 | Snippets: a word plus Tab expands, defined per language in plain.json | S |
+| 4.6 | Samantha as a built-in provider: Plain finds or starts her server, no setup | M |
+| 4.7 | Prompt history and saved prompts for ⌘K | S |
+| 4.8 | Per-folder Agent instructions from a PLAIN.md in the folder root | S |
+| 4.9 | Usage meter for paid providers (tokens and cost per request, from the API's own numbers) | S |
 
-Where Plain goes after 2.x. The rules hold at every step: native, no web view, opens instantly, plain files on disk, your model or none.
+## 5.0: a code editor you can live in
+Everything in 3.x and 4.x, shipped to the App Store on both platforms, landing and screenshots redone. The bar: a
+week of real work in Plain without reaching for another editor.
 
-### v5: a code editor you can live in
-- The Agent edits across the folder: it proposes changes to several files and you review a diff before anything is written.
-- Colour only the visible range, so a 50 MB log keeps its colour and still types instantly.
-- iPad gets the folder: tree, ⌘P and ⇧⌘F through a picked folder.
-- Split panes and tabs that remember their layout per folder.
-- Git status in the tree (changed, new) and a diff view, read-only.
-- Go to Definition from a ctags-style index, no language server needed.
+## 6 to 10: your work, every device
+| Version | Milestone |
+|---|---|
+| 6 | One workspace across Mac, iPad and iPhone through iCloud Drive, conflicts shown as a diff |
+| 7 | The Agent runs small jobs end to end: write the test, run it, fix what failed, show the diff |
+| 8 | Share a file live with another Plain on the same network (Bonjour), no account |
+| 9 | Windows and Linux through the Kotlin Multiplatform port (the KMP note from 2026-09-05) |
+| 10 | The plain text computer: notes, code, docs and drafts in one editor, local models by default, still opens in under a second |
 
-### v10: your work, every device
-- One workspace across Mac, iPad and iPhone through iCloud Drive, with conflicts shown as a diff.
-- The Agent runs small jobs end to end: write the test, run it in the Terminal pane, fix what failed, show the diff.
-- Commands from `plain.json`: bind any shell command to a key, run it on the file or the selection.
-- Samantha (Turing) ships as a first-class local provider, no server to start.
-- Windows and Linux through the Kotlin Multiplatform port.
+## Design gaps (mobbin, 2026-11-29)
+Compared with Runestone, Textastic, Drafts, iA Writer, Bear, Kodex, CotEditor, BBEdit, Obsidian and Ulysses. Seven of
+ten are done (2.2 to 2.8); the rest are rows above: current line highlight (3.1), invisibles and page guide (3.2),
+iPad tabs (3.9).
 
-### v100: the plain text computer
-- Notes, code, docs and mail drafts in one editor, all plain files you own.
-- Every model is local by default and fast enough to write alongside you as you type.
-- Plain still opens in under a second, and a file it saves is still just text.
-
-## Done
-- 2026-11-29: License is Apache 2.0 (LICENSE and NOTICE; was MIT). The privacy policy is at docs/PRIVACY.md, linked from the README and the landing footer.
-- 2026-11-29: 2.3.0 and 2.4.0. ⌘K edits the selection or the caret's line in place from a bar above the text (one undoable replace, skipped if the file changed meanwhile); on iOS it's in the AI menu. First-launch welcome screen (Stocks style) on Mac and iOS. AI sidebar and Output/Terminal start hidden in every window. Find in Folder and Quick Open take focus on open (QA found Find in Folder dropping keystrokes). Undo and redo lead the iOS key row; line numbers on by default.
-- 2026-11-29: 2.1.0. AI in the toolbar with your choice of model: Apple Intelligence, Ollama, Claude (your key, `claude-opus-5-5` default, server-side fallback on) or any OpenAI-compatible server such as Samantha (Turing) or LM Studio. Write into document puts replies at the cursor, code only; ⌘↩ writes at the cursor with any provider. On the Mac the AI lives in a right sidebar (⇧⌘K), Output and Terminal stay below (⌘J). Keys in the Keychain. Privacy policy and landing updated. QA'd live: Samantha wrote fib.py inside Plain.
-- 2026-11-29: 2.0.0. The Agent works on your text: it reads the selection (or the file), and each reply has Insert at Cursor, which replaces the selection as one undoable edit (Mac and iOS). README features cover the 1.2 to 2.0 work.
-- 2026-11-29: 1.9.0. File > Open Recent Folder keeps the last five folders as bookmarks; one that has gone is dropped from the list.
-- 2026-11-29: 1.8.0. Typing no longer recolours on every key (measured 1.3 s per MB): colour waits for a 250 ms pause, and files over 300 KB show "Large file: no colour". Open Folder… is ⌃⌘O in the File menu and shows the sidebar.
-- 2026-11-29: 1.7.0. The Files sidebar is a folder tree (folders first, Finder order, collapsible) instead of a flat list of names.
-- 2026-11-29: 1.6.0. A Find in Folder hit opens its file with the caret on the matching line, whether that file was already open or not.
-- 2026-11-29: 1.5.0. ⇧⌘F Find in Folder: searches every text file in the Files folder (skips over 2 MB and non-UTF-8) on a background task; click a hit to open the file. Also in the View menu.
-- 2026-11-29: 1.4.0. The Files folder survives a relaunch (security-scoped bookmark, `files.bookmarks.app-scope` entitlement) and follows the folder if it moves. QA relaunches the app and checks the list is still there.
-- 2026-11-29: 1.3.0. Mac Agent chat uses Apple's on-device model, then an installed Ollama chat model (it used to send chat to the fill-in base model). Ollama setup errors say what to pull, its size and free disk. ⌘↩ falls back to any installed qwen2.5-coder model. Closes #20.
-- 2026-11-29: 1.2.0. ⌘P quick open by filename from the Files folder. The Files sidebar lists a folder you pick (it was always empty under the sandbox). Toolbar cut to Find, View, Text Tools; size, Monospaced and Format on Save moved to a Text menu on the Mac and the View menu on iOS. Older plain.json files gain new settings. QA workflow fails when ⌘S saves nothing.
-- 2026-10-05: iOS gets line numbers with a gutter that follows the text, Go to Line, an outline of headings and symbols that jumps the caret, and a read-only Markdown preview (side by side on iPad). The iOS editor is now a wrapped UITextView; TextDocument is unchanged. Unit tests for the line math, outline and preview parsing.
-- 2026-09-03: v1.0.0 scaffold. DocumentGroup + TextEditor, iOS+macOS one target, CLI, Stats self-check.
-- 2026-09-03: Markdown and code files save in place; UIFileSharingEnabled + LSSupportsOpeningDocumentsInPlace. Syntax highlighting for code/Markdown blocks via regex Highlighter. Local Ollama completion on macOS (⌘↩, qwen2.5-coder). Deployment target bumped to iOS 26/macOS 26. Completions stop at blank line.
-- 2026-09-03: Landing page demo. Replaced static screenshot with a live textarea where visitors type, running the same line/word/grapheme counting logic as the native app in JavaScript. Uses Intl.Segmenter for proper grapheme handling. Styled inside device-mac chrome with real title bar and traffic lights. Deployed to plain.heyitsmejosh.com.
+## Questions for Joshua
+- #35 "Resolve iOS resolution": the App Store screenshots are valid sizes (iPhone 6.5" 1284x2778, iPad 12.9"
+  2048x2732). Which resolution is wrong?
+- The 2026-10-31 note "Text Editor": App Store subtitle or category, or a feature?
 
 ## Known
-- Title shows "Edited" right after opening any file, plain .txt included, with no attribute mutation on our side (verified 2026-09-03). Comes from the iOS 26 AttributedString TextEditor inside DocumentGroup. Cosmetic. Retest on the next OS point release before working around it.
+- Untitled windows show "Edited" before any typing. Retest on the 2.9 NSTextView editor before working around it.
 
 ## Considered
-- Rewrite the Mac app in C/C++/Rust. No. It is already native (SwiftUI over AppKit's text view); the language is not where time goes. Revisit only if a measured hot path appears.
-- Web: type, edit and use Plain in the browser (a textarea plus the same regex colouring; keep the no-editor-code rule). Deferred; landing demo is sufficient for launch.
-- [ ] native (kmp) port, sibling apps have one, this doesn't (project-sync 2026-09-05)
+- Rewrite in C, C++ or Rust: no. It is native already; the language is not where time goes.
+- Plain in the browser: deferred. The landing demo covers it.
 
-## Ingested 2026-10-16
-
-## Ingested 2026-10-30
-
-## Ingested 2026-10-31
-- [ ] Text Editor. Clarify: Joshua's note is only this title and description, is it the App Store subtitle/category, or a feature ask?
-
-## Ingested 2026-11-03
-
-## Ingested 2026-11-06
-- [ ] Feature candidates: quick open by filename (Cmd-P), a windowed large-file mode.
-- Stack is Swift: SwiftUI shell, UITextView through UIViewRepresentable. Keep it. Profile a very large file before changing anything.
-
-## Stashed 2026-11-07
-
-## Ingested 2026-11-13
-
-## Ingested 2026-11-16
-
-## Ingested 2026-11-18
-
-## Ingested 2026-11-23
-
-- [ ] Landing page hero background needs to match Keyrate / Plank with text editor theme.
-- [ ] Resolve iOS resolution lol
+## Done
+- 2.5 to 2.9 (2026-11-29/30): the app is called Plain; Apache 2.0 and a privacy policy; regex in Find in Folder
+  (2.6); themes (2.7); auto-closing brackets and quotes (2.8); the Mac editor is a wrapped NSTextView (2.9), which
+  fixed typing in new windows and unlocked the lower OS floor. CI gives every push its own run; QA checks typing,
+  saving, the folder tree and bracket pairing in the cloud.
+- 2.0 to 2.4 (2026-11-29): bring-your-own AI (Claude, Ollama, Apple Intelligence, any OpenAI-style server such as
+  Samantha); ⌘K edits in place; AI sidebar; welcome screen; panels start hidden; Ln/Col; undo and redo in the iOS
+  key row; line numbers on by default; 2.0.0 builds uploaded to App Store Connect.
+- 1.2 to 1.9 (2026-11-29): ⌘P quick open; ⇧⌘F Find in Folder with jump to line; a folder tree that survives a
+  relaunch and recent folders; no recolour per keystroke and no colour above 300 KB; Ollama errors that say what to do.
+- 1.0 and 1.1 (2026-09 and 10): DocumentGroup editor for Mac and iOS, the CLI, colour, iOS line numbers, Go to Line,
+  outline and Markdown preview.
