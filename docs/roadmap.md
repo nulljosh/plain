@@ -8,6 +8,23 @@
 - [ ] Ship 2.1.0 (graphite icon, blue caret, Files folder that persists, ⌘P quick open, ⇧⌘F find in folder, simpler toolbar, Agent on the right model) for iOS and Mac. Needs Xcode 26, so archive and upload from Joshua's Mac; Dad's Mac has Xcode 15.2. One submission a week: 1.1.0 went live 2026-11-29.
 - [ ] Windowed large-file mode: colour only the visible range so big files keep colour (profiled 2026-11-29, highlight is linear at 1.3 s/MB).
 
+## UI gaps (mobbin, 2026-11-29)
+
+From the App Store screens of Runestone, Textastic, Drafts, iA Writer, Bear, Kodex, CotEditor, BBEdit, Obsidian and Ulysses. One row per minor release; daily-touch first.
+
+| Gap | Who has it | Size | Status |
+|---|---|---|---|
+| AI sheet: empty state, title "AI", tidy toggle row | Drafts, Bear (every pane has an empty state) | S | Done 2.2.0 |
+| Caret position (Ln, Col) in the footer | Runestone, Textastic, CotEditor | S | Done 2.2.0 |
+| Undo and redo in the iOS key row | Runestone, Drafts, Textastic | S | |
+| Line numbers on by default for code | Runestone, Textastic, Kodex | S | |
+| Auto-close brackets and quotes | Runestone, Textastic, Kodex | M | |
+| Highlight the current line on the Mac | Runestone, CotEditor, BBEdit | S | |
+| Themes: a few named colour sets, light and dark | Textastic, Drafts, Runestone, iA Writer | M | |
+| Regex in Find in Folder, and on iPad | Textastic, BBEdit | M | |
+| Show invisibles and a page guide | Runestone, CotEditor, BBEdit | S | |
+| Open-file tabs on iPad | Textastic, Kodex | L | |
+
 ## Horizons
 
 Where Plain goes after 2.x. The rules hold at every step: native, no web view, opens instantly, plain files on disk, your model or none.

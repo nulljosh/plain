@@ -123,6 +123,12 @@ final class CompleteTests: XCTestCase {
         do { _ = try await Complete.fill(prefix: "x", suffix: ""); XCTFail("should throw") }
         catch { XCTAssertEqual(error.localizedDescription, CompleteError.offline.localizedDescription) }
     }
+    func testCaret() {
+        let t = "ab\ncd\r\nüe"
+        XCTAssertEqual(Caret.label(t, upTo: t.startIndex), "Ln 1, Col 1")
+        XCTAssertEqual(Caret.label(t, upTo: t.index(t.startIndex, offsetBy: 4)), "Ln 2, Col 2")   // after "c"
+        XCTAssertEqual(Caret.label(t, upTo: t.endIndex), "Ln 3, Col 3")                          // CRLF is one break
+    }
     func testInsertable() {
         XCTAssertEqual(LLM.insertable("Sure:\n```python\ndef f():\n    return 1\n```\nDone."), "def f():\n    return 1\n")
         XCTAssertEqual(LLM.insertable("```\na\n```\ntext\n```\nb\n```"), "a\n\nb\n")

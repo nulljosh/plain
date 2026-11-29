@@ -11,6 +11,8 @@ import UniformTypeIdentifiers
 /// Lets SwiftUI ask the wrapped text view to do things: open Find, jump to a line.
 final class EditorController: ObservableObject {
     fileprivate weak var textView: UITextView?
+    /// "Ln, Col" for the footer, updated as the caret moves.
+    @Published var caret = "Ln 1, Col 1"
 
     func find() { textView?.findInteraction?.presentFindNavigator(showingReplace: true) }
 
@@ -112,7 +114,11 @@ struct CodeEditor: UIViewRepresentable {
             c.placeLineHighlight()
         }
 
-        func textViewDidChangeSelection(_ tv: UITextView) { (tv.superview as? EditorContainer)?.placeLineHighlight() }
+        func textViewDidChangeSelection(_ tv: UITextView) {
+            (tv.superview as? EditorContainer)?.placeLineHighlight()
+            let t = tv.text ?? "", at = min(tv.selectedRange.location, t.utf16.count)
+            parent.controller.caret = Caret.label(t, upTo: String.Index(utf16Offset: at, in: t))
+        }
 
         func restyle(_ tv: UITextView, parent p: CodeEditor) {
             let s = tv.text ?? ""

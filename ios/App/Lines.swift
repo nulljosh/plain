@@ -45,3 +45,12 @@ extension Regex.Match where Output == AnyRegexOutput {
     /// Capture group `i` as a String ("" if it did not take part). Runtime regexes have no typed captures.
     func group(_ i: Int) -> String { output[i].substring.map(String.init) ?? "" }
 }
+
+/// The footer's caret position: "Ln 3, Col 7". Columns count characters, so an emoji is one column.
+enum Caret {
+    static func label(_ text: String, upTo i: String.Index) -> String {
+        var line = 1, col = 1
+        for ch in text[..<i] { if ch.isNewline { line += 1; col = 1 } else { col += 1 } }
+        return "Ln \(line), Col \(col)"
+    }
+}

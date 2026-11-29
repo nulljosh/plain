@@ -119,7 +119,7 @@ struct EditorView: View {
             NavigationStack {
                 ChatView(document: $document, selection: { controller.selectedText },
                          insert: { controller.insert($0); chatting = false })
-                    .navigationTitle("Agent")
+                    .navigationTitle("AI")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { chatting = false } } }
             }
@@ -307,12 +307,23 @@ struct EditorView: View {
         }
     }
 
+    private var caretLabel: String {
+        #if os(iOS)
+        controller.caret
+        #else
+        guard case .insertionPoint(let i) = selection.indices(in: text) else { return "" }
+        let s = document.text, n = text.characters.distance(from: text.startIndex, to: i)
+        return Caret.label(s, upTo: s.index(s.startIndex, offsetBy: min(n, s.count)))
+        #endif
+    }
+
     private var footer: some View {
         HStack {
             if let notice { Text(notice).foregroundStyle(.red).lineLimit(1) }
             else if type.kind != .text && document.text.utf8.count > Highlighter.limit { Text("Large file: no colour").foregroundStyle(.secondary) }
             Spacer()
             formatMenu
+            Text(caretLabel).monospacedDigit().foregroundStyle(.secondary)
             Text(Stats(document.text).summary).monospacedDigit().foregroundStyle(.secondary)
         }
             .font(.footnote)

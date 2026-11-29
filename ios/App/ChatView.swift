@@ -27,6 +27,15 @@ struct ChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if messages.isEmpty && error == nil {
+                ContentUnavailableView {
+                    Label(writing ? "Write with AI" : "Ask about this file", systemImage: "sparkles")
+                } description: {
+                    Text(writing ? "Say what you want and it goes in at the cursor. Only the code lands in the file."
+                                 : "It reads the file, or just your selection. Turn on Write into document to have it type for you.")
+                }
+                .frame(maxHeight: .infinity)
+            }
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
@@ -72,7 +81,7 @@ struct ChatView: View {
 
             HStack {
                 Toggle("Write into document", isOn: $writing)
-                    .toggleStyle(.switch).controlSize(.mini).font(.caption)
+                    .toggleStyle(.switch).controlSize(.mini).font(.caption).fixedSize()
                     .help("Put each reply in at the cursor")
                 Spacer()
                 Text(LLM.provider == .automatic ? "Automatic" : LLM.model.isEmpty ? LLM.provider.title : LLM.model)
