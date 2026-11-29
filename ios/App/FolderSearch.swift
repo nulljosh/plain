@@ -10,12 +10,18 @@ enum FolderSearch {
     }
 
     /// 1-based lines of `text` containing `query`, case-insensitive, trimmed and cut to 160 characters.
-    static func lines(in text: String, matching query: String, path: String = "", limit: Int = 20) -> [Hit] {
+    /// True when `query` is a usable regular expression (Find in Folder shows "Invalid pattern" otherwise).
+    static func validRegex(_ query: String) -> Bool { (try? NSRegularExpression(pattern: query)) != nil }
+
+    /// With `regex`, `query` is a regular expression (case-insensitive); an invalid one matches nothing.
+    static func lines(in text: String, matching query: String, regex: Bool = false, path: String = "", limit: Int = 20) -> [Hit] {
+        if regex && !validRegex(query) { return [] }
+        let options: String.CompareOptions = regex ? [.regularExpression, .caseInsensitive] : .caseInsensitive
         guard !query.isEmpty else { return [] }
         var out: [Hit] = [], n = 0
         text.enumerateLines { line, stop in
             n += 1
-            if line.range(of: query, options: .caseInsensitive) != nil {
+            if line.range(of: query, options: options) != nil {
                 out.append(Hit(path: path, line: n, text: String(line.trimmingCharacters(in: .whitespaces).prefix(160))))
                 if out.count >= limit { stop = true }
             }
@@ -25,13 +31,13 @@ enum FolderSearch {
 
     /// Every hit under `root`. Skips files over 2 MB and anything that isn't UTF-8 text.
     // ponytail: reads files one by one on a background task, 20 hits per file, 500 total; index if folders get huge.
-    static func search(_ query: String, in root: URL, files: [String]) -> [Hit] {
+    static func search(_ query: String, regex: Bool = false, in root: URL, files: [String]) -> [Hit] {
         var out: [Hit] = []
         for path in files {
             let url = root.appendingPathComponent(path)
             guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size < 2_000_000,
                   let text = try? String(contentsOf: url, encoding: .utf8) else { continue }
-            out += lines(in: text, matching: query, path: path)
+            out += lines(in: text, matching: query, regex: regex, path: path)
             if out.count >= 500 { break }
         }
         return out
@@ -44,6 +50,7 @@ struct FolderSearchSheet: View {
     @AppStorage("filesFolder") private var folderPath = ""
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    @AppStorage("findRegex") private var regex = false
     @FocusState private var focused: Bool
     @State private var hits: [FolderSearch.Hit] = []
     @State private var searching = false
@@ -52,7 +59,10 @@ struct FolderSearchSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                TextField("Find in folder", text: $query)
+                Toggle(".*", isOn: $regex)
+                    .toggleStyle(.button).controlSize(.small)
+                    .help("Regular expression")
+                TextField(regex ? "Find in folder (regex)" : "Find in folder", text: $query)
                     .focused($focused)
                     .textFieldStyle(.plain)
                     .font(.title3)
@@ -68,7 +78,7 @@ struct FolderSearchSheet: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if hits.isEmpty {
-                Text(searched.isEmpty ? "Type, then Return" : "No matches for \u{201C}\(searched)\u{201D}")
+                Text(searched.isEmpty ? "Type, then Return" : regex && !FolderSearch.validRegex(searched) ? "Invalid pattern" : "No matches for \u{201C}\(searched)\u{201D}")
                     .foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(hits) { hit in
@@ -96,7 +106,8 @@ struct FolderSearchSheet: View {
         let q = query
         searching = true
         Task {
-            let found = await Task.detached { FolderSearch.search(q, in: root, files: Workspace.files(in: root)) }.value
+            let r = regex
+            let found = await Task.detached { FolderSearch.search(q, regex: r, in: root, files: Workspace.files(in: root)) }.value
             hits = found; searched = q; searching = false
         }
     }

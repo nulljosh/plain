@@ -18,7 +18,7 @@ From the App Store screens of Runestone, Textastic, Drafts, iA Writer, Bear, Kod
 | Auto-close brackets and quotes | Runestone, Textastic, Kodex | M | |
 | Highlight the current line on the Mac | Runestone, CotEditor, BBEdit | S | |
 | Themes: a few named colour sets, light and dark | Textastic, Drafts, Runestone, iA Writer | M | |
-| Regex in Find in Folder, and on iPad | Textastic, BBEdit | M | |
+| Regex in Find in Folder, and on iPad | Textastic, BBEdit | M | Done 2.6.0 (Mac; iPad has no folder yet) |
 | Show invisibles and a page guide | Runestone, CotEditor, BBEdit | S | |
 | Open-file tabs on iPad | Textastic, Kodex | L | |
 
