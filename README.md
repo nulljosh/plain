@@ -1,6 +1,6 @@
 <img src="brand/icon.svg" width="80">
 
-![version](https://img.shields.io/badge/version-v1.1.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-v2.0.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 # Plain
 
@@ -16,7 +16,10 @@ A native text editor for Mac, iPhone and iPad. No web view.
 - Syntax colour for Markdown and code
 - Line numbers, Go to Line, outline, Markdown preview (iOS)
 - Line, word and character count
+- Open a folder (⌃⌘O): file tree, ⌘P quick open, ⇧⌘F find in folder, recent folders (Mac)
+- Agent: ask about the file or your selection, insert the answer at the cursor. Apple's on-device model, or Ollama on a Mac
 - Local code completion with ⌘↩ via Ollama (Mac)
+- Stays quick on big files: colour waits for a pause in typing, and turns off past 300 KB
 - Settings in `plain.json`
 
 ## CLI

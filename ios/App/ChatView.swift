@@ -13,6 +13,10 @@ struct Message: Identifiable {
 
 struct ChatView: View {
     @Binding var document: TextDocument
+    /// The editor's selection, read when a message is sent; nil when nothing is selected.
+    var selection: () -> String? = { nil }
+    /// Puts a reply at the caret, replacing the selection.
+    var insert: (String) -> Void = { _ in }
     @State private var messages: [Message] = []
     @State private var input = ""
     @State private var sending = false
@@ -33,10 +37,16 @@ struct ChatView: View {
                                         .foregroundStyle(.white)
                                         .cornerRadius(6)
                                 } else {
-                                    Text(msg.text)
-                                        .padding(8)
-                                        .background(.gray.opacity(0.2))
-                                        .cornerRadius(6)
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(msg.text)
+                                            .textSelection(.enabled)
+                                            .padding(8)
+                                            .background(.gray.opacity(0.2))
+                                            .cornerRadius(6)
+                                        Button("Insert at Cursor", systemImage: "text.insert") { insert(msg.text) }
+                                            .font(.caption)
+                                            .buttonStyle(.borderless)
+                                    }
                                     Spacer()
                                 }
                             }
@@ -85,7 +95,12 @@ struct ChatView: View {
         Task {
             defer { sending = false }
             do {
-                let context = "Current file: \(document.type.preferredFilenameExtension ?? "txt")\n\n\(document.text.prefix(2000))"
+                let ext = document.type.preferredFilenameExtension ?? "txt"
+                let context = if let sel = selection(), !sel.isEmpty {
+                    "Selected text from a .\(ext) file:\n\n\(sel.prefix(6000))"
+                } else {
+                    "Current .\(ext) file:\n\n\(document.text.prefix(4000))"
+                }
                 #if os(iOS)
                 let reply = try await Self.onDevice(context: context, question: text)
                 #else

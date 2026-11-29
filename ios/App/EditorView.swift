@@ -80,7 +80,7 @@ struct EditorView: View {
             if showPanel {
                 Divider()
                 TabView {
-                    ChatView(document: $document)
+                    ChatView(document: $document, selection: { selectedText }, insert: insertAtCaret)
                         .tabItem { Label("Agent", systemImage: "bubble.left") }
                     OutputPane(document: $document)
                         .tabItem { Label("Output", systemImage: "square.and.pencil") }
@@ -113,7 +113,8 @@ struct EditorView: View {
         .background { keyboardShortcuts }
         .sheet(isPresented: $chatting) {
             NavigationStack {
-                ChatView(document: $document)
+                ChatView(document: $document, selection: { controller.selectedText },
+                         insert: { controller.insert($0); chatting = false })
                     .navigationTitle("Agent")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { chatting = false } } }
@@ -189,6 +190,24 @@ struct EditorView: View {
         }
         .opacity(0)
         .accessibilityHidden(true)
+    }
+
+    /// The selected text, or nil for a bare caret (Agent context).
+    private var selectedText: String? {
+        guard case .ranges(let rs) = selection.indices(in: text) else { return nil }
+        let out = rs.ranges.map { String(text[$0].characters) }.joined(separator: "\n")
+        return out.isEmpty ? nil : out
+    }
+
+    /// Agent's Insert: the reply goes in at the caret, replacing any selection.
+    private func insertAtCaret(_ s: String) {
+        let at = selection.indices(in: text)
+        text.transform(updating: &selection) { t in
+            switch at {
+            case .insertionPoint(let i): t.insert(AttributedString(s), at: i)
+            case .ranges(let rs): if let r = rs.ranges.first { t.replaceSubrange(r, with: AttributedString(s)) }
+            }
+        }
     }
 
     /// A Find in Folder hit asked for a line in this file: take it, once.
@@ -360,43 +379,5 @@ struct EditorView: View {
             } label: { Label("Text Tools", systemImage: "wand.and.stars") }
                 .help("Sort, de-duplicate, change case, fix whitespace")
         }
-    }
-}
-
-/// Headings or symbols; tap one and the editor jumps there.
-struct OutlineSheet: View {
-    let items: [OutlineItem]
-    let jump: (Int) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            Group {
-                if items.isEmpty {
-                    ContentUnavailableView("Nothing to outline", systemImage: "list.bullet.indent",
-                                           description: Text("Headings show up in Markdown, functions and types in code."))
-                } else {
-                    List(items) { item in
-                        Button { dismiss(); jump(item.line) } label: {
-                            HStack {
-                                Text(item.title).fontWeight(item.level == 0 ? .semibold : .regular)
-                                    .padding(.leading, CGFloat(item.level) * 16)
-                                Spacer()
-                                Text("\(item.line)").foregroundStyle(.secondary).monospacedDigit()
-                            }
-                        }
-                        .foregroundStyle(.primary)
-                    }
-                    .accessibilityIdentifier("outlineList")
-                }
-            }
-            .navigationTitle("Outline")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            .navigationBarBackButtonHidden(true)
-            #endif
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-        }
-        .presentationDetents([.medium, .large])
     }
 }

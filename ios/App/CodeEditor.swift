@@ -14,6 +14,15 @@ final class EditorController: ObservableObject {
 
     func find() { textView?.findInteraction?.presentFindNavigator(showingReplace: true) }
 
+    /// The selected text, or nil when nothing is selected (Agent context).
+    var selectedText: String? {
+        guard let tv = textView, let r = tv.selectedTextRange, !r.isEmpty else { return nil }
+        return tv.text(in: r)
+    }
+
+    /// Types `s` at the caret, replacing any selection, as one undoable edit (Agent's Insert).
+    func insert(_ s: String) { textView?.insertText(s) }
+
     /// Puts the caret at the start of a 1-based line and scrolls it near the top. Returns the line used.
     @discardableResult
     func goTo(line: Int) -> Int {
