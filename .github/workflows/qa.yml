@@ -72,7 +72,7 @@ jobs:
           shot 5-untitled-markdown-coloured
           key 'keystroke "s" using command down'; shot 6-cmd-s-save-panel 3
           key 'keystroke "qa-note"'; key 'key code 36'; sleep 3
-          find ~ -maxdepth 6 -name 'qa-note*' 2>/dev/null | head -3 | tee shots/saved.txt
+          find ~ /tmp/qa -maxdepth 6 -name 'qa-note*' 2>/dev/null | head -3 | tee shots/saved.txt
           shot 7-after-save
           # Fail the run when nothing got saved (issue 22); the shots cover the rest by eye.
           test -s shots/saved.txt || { echo "::error::Cmd-S on Untitled saved no file"; exit 1; }

@@ -64,6 +64,7 @@ struct LineRulerAttach: NSViewRepresentable {
 
     final class AttachView: NSView {
         var shown = false { didSet { if shown != oldValue { attach() } } }
+        private var focusedOnce = false
         override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); attach() }
 
         /// The TextEditor builds its text view a beat after this view joins the window, so try a few times.
@@ -73,6 +74,10 @@ struct LineRulerAttach: NSViewRepresentable {
                 if tries > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.attach(tries: tries - 1) } }
                 return
             }
+            // A new window types into the text, not the Files list: SwiftUI's List would take first responder
+            // (QA 2026-11-30: Cmd-N then typing went nowhere once the sidebar became a tree).
+            if !focusedOnce, let w = window, !(w.firstResponder is NSTextView) { w.makeFirstResponder(tv) }
+            focusedOnce = true
             if !(scroll.verticalRulerView is LineRuler) { scroll.verticalRulerView = LineRuler(textView: tv) }
             scroll.hasVerticalRuler = true
             scroll.rulersVisible = shown
