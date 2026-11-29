@@ -6,7 +6,7 @@ A plain text editor for Mac, iPhone and iPad, with the AI you pick. Native, no w
 
 [App Store](https://apps.apple.com/app/id6809841903) · [plain.jaybulb.com](https://plain.jaybulb.com)
 
-<p><img src="screenshots/mac-ai.png" width="520" alt="Plain on the Mac, a local model writing code from the AI sidebar"> <img src="screenshots/iphone-cmdk.png" width="160" alt="Plain on iPhone"></p>
+<p><img src="screenshots/mac-cmdk-done.png" width="520" alt="Plain on the Mac: a function a local model wrote in place with Command-K"> <img src="screenshots/iphone-cmdk.png" width="160" alt="Plain on iPhone"></p>
 
 ## Features
 
