@@ -17,6 +17,7 @@ struct EditorView: View {
     @State private var goingToLine = false
     @State private var lineInput = ""
     @AppStorage("showLineNumbers") private var showLineNumbers = true   // on, like Runestone and Textastic
+    @AppStorage("showInvisibles") private var showInvisibles = false
     /// Never saved yet: colour follows what the text looks like (issue 23).
     private let untitled: Bool
     /// Where the file lives; the Files sidebar opens its folder picker there.
@@ -249,6 +250,7 @@ struct EditorView: View {
                 .disabled(previewing)
             Menu {
                 Toggle(isOn: $showLineNumbers) { Label("Line Numbers", systemImage: "list.number") }
+                Toggle(isOn: $showInvisibles) { Label("Invisibles", systemImage: "paragraphsign") }
                 Button { lineInput = ""; goingToLine = true } label: { Label("Go to Line", systemImage: "arrow.right.to.line") }
                 Button { outlining = true } label: { Label("Outline", systemImage: "list.bullet.indent") }
                 Toggle(isOn: $previewing) { Label("Markdown Preview", systemImage: "doc.richtext") }
@@ -272,6 +274,7 @@ struct EditorView: View {
                 .help("Find and replace")
             Menu {
                 Toggle(isOn: $showLineNumbers) { Label("Line Numbers", systemImage: "list.number") }
+                Toggle(isOn: $showInvisibles) { Label("Invisibles", systemImage: "paragraphsign") }
                 Button { lineInput = ""; goingToLine = true } label: { Label("Go to Line", systemImage: "arrow.right.to.line") }
                     .keyboardShortcut("l", modifiers: .command)
                 Button { outlining = true } label: { Label("Outline", systemImage: "list.bullet.indent") }

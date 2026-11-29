@@ -94,6 +94,14 @@ struct CodeEditor: NSViewRepresentable {
         tv.string = text
         controller.textView = tv
         context.coordinator.restyle(tv)
+        context.coordinator.band.wantsLayer = true
+        context.coordinator.band.layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.07).cgColor
+        tv.addSubview(context.coordinator.band)
+        let inv = context.coordinator.invisibles
+        inv.textView = tv
+        inv.frame = tv.bounds
+        inv.autoresizingMask = [.width, .height]
+        tv.addSubview(inv)
         scroll.verticalRulerView = LineRuler(textView: tv)
         scroll.hasVerticalRuler = true
         scroll.rulersVisible = showLineNumbers
@@ -119,12 +127,29 @@ struct CodeEditor: NSViewRepresentable {
         let key = "\(type.identifier)|\(size)|\(monospaced)|\(tabWidth)|\(UserDefaults.standard.string(forKey: "theme") ?? "")"
         if changed || c.styleKey != key { c.styleKey = key; c.restyle(tv) }
         scroll.rulersVisible = showLineNumbers
+        c.invisibles.invisibles = UserDefaults.standard.bool(forKey: "showInvisibles")
+        c.invisibles.guideColumn = Int(UserDefaults.standard.double(forKey: "pageGuide"))
     }
 
     final class Coordinator: NSObject, NSTextViewDelegate {
         var parent: CodeEditor
         var styleKey = ""
+        /// A faint band across the caret's line (3.1), like Runestone and CotEditor. A subview, so it scrolls with the text.
+        let band = NSView()
+        let invisibles = InvisiblesView()
         private var pending: DispatchWorkItem?
+
+        /// Puts the band on the caret's line; hidden while there is a selection.
+        func placeBand(_ tv: NSTextView) {
+            guard tv.selectedRange().length == 0, let tlm = tv.textLayoutManager, let tcm = tlm.textContentManager,
+                  let loc = tcm.location(tcm.documentRange.location, offsetBy: min(tv.selectedRange().location, (tv.string as NSString).length))
+            else { band.isHidden = true; return }
+            let frag = tlm.textLayoutFragment(for: loc)
+            var y = frag?.layoutFragmentFrame.minY ?? 0, h = frag?.layoutFragmentFrame.height ?? (tv.font?.pointSize ?? 15) * 1.25
+            if frag == nil, let last = tlm.textLayoutFragment(for: tcm.documentRange.endLocation) { y = last.layoutFragmentFrame.maxY; h = last.layoutFragmentFrame.height }
+            band.frame = NSRect(x: 0, y: tv.textContainerOrigin.y + y, width: tv.bounds.width, height: h)
+            band.isHidden = false
+        }
         init(_ p: CodeEditor) { parent = p }
 
         /// Auto-close brackets and quotes in code, before the keystroke lands; a closer before the same one steps over it.
@@ -143,6 +168,7 @@ struct CodeEditor: NSViewRepresentable {
         func textDidChange(_ note: Notification) {
             guard let tv = note.object as? NSTextView else { return }
             parent.text = tv.string
+            invisibles.needsDisplay = true
             // Colour waits for a 250 ms pause in typing (it costs about 1.3 s per MB).
             pending?.cancel()
             let work = DispatchWorkItem { [weak self, weak tv] in if let tv, !tv.hasMarkedText() { self?.restyle(tv) } }
@@ -154,6 +180,8 @@ struct CodeEditor: NSViewRepresentable {
             guard let tv = note.object as? NSTextView else { return }
             let t = tv.string, at = min(tv.selectedRange().location, t.utf16.count)
             parent.controller.caret = Caret.label(t, upTo: String.Index(utf16Offset: at, in: t))
+            placeBand(tv)
+            tv.enclosingScrollView?.verticalRulerView?.needsDisplay = true   // bold the caret's line number
         }
 
         func restyle(_ tv: NSTextView) {
@@ -182,6 +210,51 @@ struct CodeEditor: NSViewRepresentable {
             st.endEditing()
             tv.typingAttributes = attrs
             tv.selectedRanges = sel
+            placeBand(tv)
+        }
+    }
+}
+#endif
+
+#if os(macOS)
+/// Invisibles (· for a space, → for a tab, ¬ at a line end) and the page guide, drawn over the visible lines only.
+/// TextKit 2 has no built-in invisibles; this reads glyph positions from the layout fragments on screen.
+final class InvisiblesView: NSView {
+    weak var textView: NSTextView?
+    var invisibles = false { didSet { if invisibles != oldValue { needsDisplay = true } } }
+    var guideColumn = 0 { didSet { if guideColumn != oldValue { needsDisplay = true } } }
+    override var isFlipped: Bool { true }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }   // never steals clicks from the text
+
+    override func draw(_ dirty: NSRect) {
+        guard let tv = textView, let tlm = tv.textLayoutManager, let tcm = tlm.textContentManager else { return }
+        let origin = tv.textContainerOrigin, size = tv.font?.pointSize ?? 15
+        if guideColumn > 0 {
+            let w = ("0" as NSString).size(withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: size, weight: .regular)]).width
+            let x = origin.x + (tv.textContainer?.lineFragmentPadding ?? 5) + w * CGFloat(guideColumn)
+            NSColor.separatorColor.setFill()
+            NSRect(x: x, y: dirty.minY, width: 1, height: dirty.height).fill()
+        }
+        guard invisibles else { return }
+        let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: size * 0.8), .foregroundColor: NSColor.tertiaryLabelColor]
+        let start = tlm.textViewportLayoutController.viewportRange?.location ?? tcm.documentRange.location
+        tlm.enumerateTextLayoutFragments(from: start, options: [.ensuresLayout]) { frag in
+            let f = frag.layoutFragmentFrame
+            if f.minY + origin.y > dirty.maxY { return false }
+            guard f.maxY + origin.y >= dirty.minY, let para = frag.textElement as? NSTextParagraph else { return true }
+            let text = para.attributedString.string as NSString
+            for line in frag.textLineFragments {
+                let r = line.characterRange
+                for i in r.location..<(r.location + r.length) {
+                    let c = text.character(at: i)
+                    let mark: String? = c == 0x20 ? "·" : c == 0x09 ? "→" : (c == 0x0A || c == 0x0D) ? "¬" : nil
+                    guard let mark else { continue }
+                    let p = line.locationForCharacter(at: i)
+                    (mark as NSString).draw(at: NSPoint(x: origin.x + f.minX + line.typographicBounds.minX + p.x,
+                                                        y: origin.y + f.minY + line.typographicBounds.minY + 1), withAttributes: attrs)
+                }
+            }
+            return true
         }
     }
 }

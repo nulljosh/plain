@@ -116,6 +116,8 @@ struct CodeEditor: UIViewRepresentable {
         let key = "\(type.identifier)|\(size)|\(monospaced)|\(tabWidth)|\(UserDefaults.standard.string(forKey: "theme") ?? "")"
         if changed || context.coordinator.styleKey != key { context.coordinator.styleKey = key; context.coordinator.restyle(tv, parent: self) }
         c.update(lineNumbers: showLineNumbers, lines: LineIndex(text), size: size, monospaced: monospaced)
+        tv.layoutManager.showsInvisibleCharacters = UserDefaults.standard.bool(forKey: "showInvisibles")   // TextKit 1 draws them
+        c.guideColumn = Int(UserDefaults.standard.double(forKey: "pageGuide"))
     }
 
     final class Coordinator: NSObject, UITextViewDelegate {
@@ -242,6 +244,9 @@ final class EditorContainer: UIView {
     let gutter = GutterView()
     /// The caret's line, a faint band behind the text. Hidden while a range is selected.
     let lineHighlight = UIView()
+    /// The page guide: a hairline at the column set as pageGuide in plain.json (0 = off).
+    let guide = UIView()
+    var guideColumn = 0 { didSet { if guideColumn != oldValue { setNeedsLayout() } } }
     private var gutterWidth: CGFloat = 0
 
     override init(frame: CGRect) {
@@ -253,6 +258,9 @@ final class EditorContainer: UIView {
         addSubview(lineHighlight)
         addSubview(textView)
         addSubview(gutter)
+        guide.backgroundColor = .separator
+        guide.isUserInteractionEnabled = false
+        addSubview(guide)
         gutter.isOpaque = false
         gutter.isUserInteractionEnabled = false
         gutter.accessibilityIdentifier = "lineNumbers"
@@ -285,6 +293,9 @@ final class EditorContainer: UIView {
         textView.frame = CGRect(x: gutterWidth, y: 0, width: bounds.width - gutterWidth, height: bounds.height)
         gutter.setNeedsDisplay()
         placeLineHighlight()
+        let w = ("0" as NSString).size(withAttributes: [.font: UIFont.monospacedSystemFont(ofSize: gutter.baseFont.pointSize, weight: .regular)]).width
+        guide.isHidden = guideColumn <= 0
+        guide.frame = CGRect(x: gutterWidth + textView.textContainerInset.left + textView.textContainer.lineFragmentPadding + w * CGFloat(guideColumn), y: 0, width: 1, height: bounds.height)
     }
 
     /// Puts the band over every fragment of the caret's line, so a wrapped line lights up whole.

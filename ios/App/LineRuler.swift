@@ -40,16 +40,20 @@ final class LineRuler: NSRulerView {
         let size = max(9, (tv.font?.pointSize ?? 13) * 0.8)
         let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.monospacedDigitSystemFont(ofSize: size, weight: .medium),
                                                     .foregroundColor: NSColor.labelColor.withAlphaComponent(0.65)]
+        let current: [NSAttributedString.Key: Any] = [.font: NSFont.monospacedDigitSystemFont(ofSize: size, weight: .bold),
+                                                      .foregroundColor: NSColor.labelColor]
+        let caretLine = lines.line(at: tv.selectedRange().location)
         let top = convert(NSPoint(x: 0, y: tv.textContainerOrigin.y), from: tv).y
         let start = tlm.textViewportLayoutController.viewportRange?.location ?? tcm.documentRange.location
         // One layout fragment is one paragraph, so one number; a wrapped line keeps a single number at its top.
         tlm.enumerateTextLayoutFragments(from: start, options: [.ensuresLayout]) { frag in
             let y = top + frag.layoutFragmentFrame.minY
             if y > self.bounds.maxY { return false }
-            let label = "\(self.lines.line(at: tcm.offset(from: tcm.documentRange.location, to: frag.rangeInElement.location)))" as NSString
-            let box = label.size(withAttributes: attrs)
+            let n = self.lines.line(at: tcm.offset(from: tcm.documentRange.location, to: frag.rangeInElement.location))
+            let label = "\(n)" as NSString, style = n == caretLine ? current : attrs
+            let box = label.size(withAttributes: style)
             let lineHeight = frag.textLineFragments.first?.typographicBounds.height ?? box.height
-            label.draw(at: NSPoint(x: self.ruleThickness - box.width - 8, y: y + (lineHeight - box.height) / 2), withAttributes: attrs)
+            label.draw(at: NSPoint(x: self.ruleThickness - box.width - 8, y: y + (lineHeight - box.height) / 2), withAttributes: style)
             return true
         }
     }

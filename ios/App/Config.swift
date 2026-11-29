@@ -6,7 +6,7 @@ import SwiftUI
 
 enum Config {
     static let defaults: [String: Any] = [
-        "fontSize": 15.0, "tabWidth": 4.0, "monospaced": false, "model": "qwen2.5-coder:1.5b-base",
+        "fontSize": 15.0, "tabWidth": 4.0, "pageGuide": 0.0, "monospaced": false, "model": "qwen2.5-coder:1.5b-base",
         "formatOnSave": false, "keywordColor": "#1660E8", "stringColor": "#34C759", "numberColor": "#FF9500",
         "commentColor": "#8E8E93", "linkColor": "#007AFF",
     ]
