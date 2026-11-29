@@ -62,6 +62,11 @@ struct EditorView: View {
         .background { panelShortcuts }
         .sheet(isPresented: $quickOpening) { QuickOpenSheet(near: fileURL) }
         .sheet(isPresented: $searchingFolder) { FolderSearchSheet(near: fileURL) }
+        .onAppear { goToPendingLine() }
+        .onReceive(NotificationCenter.default.publisher(for: .plainGoToLine)) { note in
+            guard let url = fileURL, note.object as? String == Workspace.key(url) else { return }
+            goToPendingLine()
+        }
         #else
         editorPane
         #endif
@@ -183,6 +188,13 @@ struct EditorView: View {
         }
         .opacity(0)
         .accessibilityHidden(true)
+    }
+
+    /// A Find in Folder hit asked for a line in this file: take it, once.
+    private func goToPendingLine() {
+        guard let url = fileURL, let line = Workspace.pendingLine.removeValue(forKey: Workspace.key(url)) else { return }
+        // The text view may only just exist; give it a beat, as the iOS jump does.
+        Task { try? await Task.sleep(for: .milliseconds(150)); jump(to: line) }
     }
 
     /// Puts the caret at the start of a 1-based line. TextEditor scrolls to keep the caret in view.

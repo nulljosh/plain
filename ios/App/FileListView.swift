@@ -8,6 +8,8 @@ import SwiftUI
 import Foundation
 
 #if os(macOS)
+extension Notification.Name { static let plainGoToLine = Notification.Name("plainGoToLine") }
+
 enum Workspace {
     /// The picked folder, shared by every window. Nil until one is picked, or if it was moved or deleted.
     static var folder: URL? {
@@ -65,11 +67,20 @@ enum Workspace {
         UserDefaults.standard.set(url.path, forKey: "filesFolder")
     }
 
-    /// Opens a path relative to the folder in its own tab.
-    static func open(_ path: String) {
+    /// Opens a path relative to the folder in its own tab, with the caret on `line` (1-based) when given.
+    /// A window that is already open jumps on the notification; a new one picks the line up as it appears.
+    static func open(_ path: String, line: Int? = nil) {
         guard let root = folder else { return }
-        NSDocumentController.shared.openDocument(withContentsOf: root.appendingPathComponent(path), display: true) { _, _, _ in }
+        let url = root.appendingPathComponent(path)
+        if let line { pendingLine[key(url)] = line }
+        NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, _ in
+            if let line { NotificationCenter.default.post(name: .plainGoToLine, object: key(url), userInfo: ["line": line]) }
+        }
     }
+
+    /// Line to jump to once a window for that file exists, keyed by resolved path.
+    static var pendingLine: [String: Int] = [:]
+    static func key(_ url: URL) -> String { url.resolvingSymlinksInPath().standardizedFileURL.path }
 }
 
 struct FileListView: View {

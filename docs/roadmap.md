@@ -5,10 +5,11 @@
 - [ ] Refresh README screenshots from that QA run.
 - [ ] Landing footer animation: more variance and detail.
 - [ ] TUI (only a CLI exists: `plain <file>`, `plain stat`).
-- [ ] Ship 1.5.0 (graphite icon, blue caret, Files folder that persists, ⌘P quick open, ⇧⌘F find in folder, simpler toolbar, Agent on the right model) for iOS and Mac. Needs Xcode 26, so archive and upload from Joshua's Mac; Dad's Mac has Xcode 15.2. One submission a week: 1.1.0 went live 2026-11-29.
+- [ ] Ship 1.6.0 (graphite icon, blue caret, Files folder that persists, ⌘P quick open, ⇧⌘F find in folder, simpler toolbar, Agent on the right model) for iOS and Mac. Needs Xcode 26, so archive and upload from Joshua's Mac; Dad's Mac has Xcode 15.2. One submission a week: 1.1.0 went live 2026-11-29.
 - [ ] Windowed large-file mode. Profile a very large file first.
 
 ## Done
+- 2026-11-29: 1.6.0. A Find in Folder hit opens its file with the caret on the matching line, whether that file was already open or not.
 - 2026-11-29: 1.5.0. ⇧⌘F Find in Folder: searches every text file in the Files folder (skips over 2 MB and non-UTF-8) on a background task; click a hit to open the file. Also in the View menu.
 - 2026-11-29: 1.4.0. The Files folder survives a relaunch (security-scoped bookmark, `files.bookmarks.app-scope` entitlement) and follows the folder if it moves. QA relaunches the app and checks the list is still there.
 - 2026-11-29: 1.3.0. Mac Agent chat uses Apple's on-device model, then an installed Ollama chat model (it used to send chat to the fill-in base model). Ollama setup errors say what to pull, its size and free disk. ⌘↩ falls back to any installed qwen2.5-coder model. Closes #20.

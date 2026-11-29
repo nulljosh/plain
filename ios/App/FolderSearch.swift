@@ -1,4 +1,4 @@
-// ⇧⌘F: search the text of every file in the Files folder (Mac). Click a hit to open that file.
+// ⇧⌘F: search the text of every file in the Files folder (Mac). Click a hit to open that file at that line.
 // The line matcher is plain Swift so the tests run it on any platform.
 
 import SwiftUI
@@ -70,7 +70,7 @@ struct FolderSearchSheet: View {
                     .foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(hits) { hit in
-                    Button { dismiss(); Workspace.open(hit.path) } label: {
+                    Button { dismiss(); Workspace.open(hit.path, line: hit.line) } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(hit.text).lineLimit(1)
                             Text("\(hit.path):\(hit.line)").font(.caption).foregroundStyle(.secondary)
