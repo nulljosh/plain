@@ -29,23 +29,23 @@ jobs:
           # ax button "<title>" clicks a button by its title; ax field focuses the first text field (Agent's Message box).
           cat > /tmp/ax.applescript <<'AS'
           on run argv
-            set kind to item 1 of argv
+            set want to item 1 of argv
             set label to ""
             if (count of argv) > 1 then set label to item 2 of argv
             tell application "System Events" to tell (first process whose frontmost is true)
               repeat with e in (entire contents of window 1)
                 try
-                  if kind is "button" and class of e is button and name of e is label then
+                  if want is "button" and class of e is button and name of e is label then
                     click e
                     return "clicked " & label
-                  else if kind is "field" and class of e is text field then
+                  else if want is "field" and class of e is text field then
                     set focused of e to true
                     return "focused field"
                   end if
                 end try
               end repeat
             end tell
-            return "not found " & kind & " " & label
+            return "not found " & want & " " & label
           end run
           AS
           ax() { osascript /tmp/ax.applescript "$@"; }
