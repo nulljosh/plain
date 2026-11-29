@@ -1,6 +1,6 @@
 # Plain
 
-v1.1.0 live (iOS + Mac, ASC 6809841903, store name Plaintxt), 2.2.0 in prep. Plain text editor. SwiftUI `DocumentGroup` + `TextEditor`, one xcodegen target for iOS and macOS, plus a CLI. No web build. Syntax highlighting (regex + tree-sitter ready), on-save formatting (prettier/black/swiftformat).
+Repo at 2.4.0 on main. Store 1.1.0 is live on iOS and Mac (ASC 6809841903, store name Plaintxt); 2.0.0 builds are uploaded and wait for a submission slot. Plain text editor. SwiftUI `DocumentGroup` + `TextEditor`, one xcodegen target for iOS and macOS, plus a CLI. No web build. Syntax highlighting (regex + tree-sitter ready), on-save formatting (prettier/black/swiftformat).
 
 ## Files
 
@@ -33,3 +33,7 @@ swiftc -O -o plain ios/App/Stats.swift cli/main.swift
 - Monospace only inside the editor, and only when the user toggles it. Chrome stays system sans.
 - Formatting is macOS only (Process API unavailable on iOS). Falls back gracefully on missing tools; save never fails.
 - ASC app 6809841903, store name "Plaintxt" ("Plain" was taken). Repo and folder are `plain`, never `plaintxt`.
+
+## The loop
+
+The live `/loop` state and its restart prompt are in `docs/LOOP-HANDOFF.md`.

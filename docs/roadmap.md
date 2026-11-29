@@ -1,11 +1,9 @@
 # Plain roadmap
 
 ## Next
-- [ ] QA the real app: nobody has launched it since the 2026-11-29 Mac fixes (#21 #22 #23 #25). Dad's Mac is macOS 13 and can't run it; use Joshua's Mac or a cloud QA workflow (ad-hoc signed so the sandbox applies).
-- [ ] Refresh README screenshots from that QA run.
 - [ ] Landing footer animation: more variance and detail.
 - [ ] TUI (only a CLI exists: `plain <file>`, `plain stat`).
-- [ ] Ship 2.1.0 (graphite icon, blue caret, Files folder that persists, ⌘P quick open, ⇧⌘F find in folder, simpler toolbar, Agent on the right model) for iOS and Mac. Needs Xcode 26, so archive and upload from Joshua's Mac; Dad's Mac has Xcode 15.2. One submission a week: 1.1.0 went live 2026-11-29.
+- [ ] Submit iOS and Mac for App Review. Builds 202611291140 (2.0.0) are uploaded, but the one-submission-a-week gate holds them and the repo is already at 2.4.0, so upload the newest build first. Archive from Joshua's Mac (Xcode 26). Store 1.1.0 is live on both.
 - [ ] Windowed large-file mode: colour only the visible range so big files keep colour (profiled 2026-11-29, highlight is linear at 1.3 s/MB).
 
 ## UI gaps (mobbin, 2026-11-29)
@@ -50,6 +48,7 @@ Where Plain goes after 2.x. The rules hold at every step: native, no web view, o
 - Plain still opens in under a second, and a file it saves is still just text.
 
 ## Done
+- 2026-11-29: License is Apache 2.0 (LICENSE and NOTICE; was MIT). The privacy policy is at docs/PRIVACY.md, linked from the README and the landing footer.
 - 2026-11-29: 2.3.0 and 2.4.0. ⌘K edits the selection or the caret's line in place from a bar above the text (one undoable replace, skipped if the file changed meanwhile); on iOS it's in the AI menu. First-launch welcome screen (Stocks style) on Mac and iOS. AI sidebar and Output/Terminal start hidden in every window. Find in Folder and Quick Open take focus on open (QA found Find in Folder dropping keystrokes). Undo and redo lead the iOS key row; line numbers on by default.
 - 2026-11-29: 2.1.0. AI in the toolbar with your choice of model: Apple Intelligence, Ollama, Claude (your key, `claude-opus-5-5` default, server-side fallback on) or any OpenAI-compatible server such as Samantha (Turing) or LM Studio. Write into document puts replies at the cursor, code only; ⌘↩ writes at the cursor with any provider. On the Mac the AI lives in a right sidebar (⇧⌘K), Output and Terminal stay below (⌘J). Keys in the Keychain. Privacy policy and landing updated. QA'd live: Samantha wrote fib.py inside Plain.
 - 2026-11-29: 2.0.0. The Agent works on your text: it reads the selection (or the file), and each reply has Insert at Cursor, which replaces the selection as one undoable edit (Mac and iOS). README features cover the 1.2 to 2.0 work.
@@ -84,34 +83,18 @@ Where Plain goes after 2.x. The rules hold at every step: native, no web view, o
 ## Ingested 2026-11-03
 
 ## Ingested 2026-11-06
-- [ ] Full rename to Plain.Txt or something simple. About 42 files. Bundle id com.nulljosh.plain stays. Run asc-name-creator first, the store name must be unique.
 - [ ] Feature candidates: quick open by filename (Cmd-P), a windowed large-file mode.
 - Stack is Swift: SwiftUI shell, UITextView through UIViewRepresentable. Keep it. Profile a very large file before changing anything.
 
 ## Stashed 2026-11-07
 
 ## Ingested 2026-11-13
-- [ ] Note was the title only ("Plaintxt"), written in a run of App Review status checks. Report its review status. Last known (2026-11-08): iOS 1.1.0 in on its last try. Could not re-pull today: the asc API is blocked by an unaccepted Apple agreement (see vault blocked-on-joshua.md).
 
 ## Ingested 2026-11-16
-- [ ] (Note "Plain") Check the Plaintxt project. Fix the name: just "plain" or something similar. Why does the iOS counterpart keep getting rejected by Apple? Plus QA, a perfect UI and a /mobbin pass.
-- [ ] (Plain, Mac) Better error handling and testing with local models: check what models the user has and how much storage they have, and suggest a default/basic model setup. Screenshot shows the Agent pane answering "test 123" with "Model not found. ollama pull qwen2.5-coder:1.5b-base" (notes/attachments/2026-11-16/22068-1.png).
-- [ ] (Plain, Mac) Agent chat does not send on Enter, only when clicking the send button. Fix this.
-- [ ] (Plain, Mac) Command-S activates but does not create the file: it stays Untitled, no file is made.
-- [ ] (Plain, Mac) Color/syntax recognition automatically, before the user even saves: recognize it once the user starts typing, whether plain text, markdown or code.
-- [ ] (Plain, Mac) App needs a simpler name (plain). Mac App Store needs more screenshots, and a /mobbin pass.
-- [ ] (Plain, Mac) Bottom console/terminal hidden by default, same with the side panel; both enable-able with shortcuts or hotkeys.
-- [ ] (Plain, Mac) The Mac app does not close when clicking the red X. Needs lots of QA: it gets a memory leak and freezes.
 
 ## Ingested 2026-11-18
-- [ ] ? (Note was title only; question: what's needed here?)
 
 ## Ingested 2026-11-23
 
-- [ ] **Plain**: Get a domain
-  - Fix name on appp store
-  - Resolve iOS resolution lol
-  - Landing page hero background needs to match Keyrate / Plank with text editor theme.
-  - We need a TUI too.
-  - GitHub repo needs name fix.
-  - Readme is too wordy/spammy.
+- [ ] Landing page hero background needs to match Keyrate / Plank with text editor theme.
+- [ ] Resolve iOS resolution lol
