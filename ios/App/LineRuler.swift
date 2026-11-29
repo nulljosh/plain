@@ -2,8 +2,7 @@
 import AppKit
 import SwiftUI
 
-/// Line numbers beside the Mac editor. SwiftUI's TextEditor keeps its selection, Go to Line and Outline; this
-/// only puts a ruler on the NSTextView underneath it and reads the line positions through TextKit 2.
+/// Line numbers beside the Mac editor (MacCodeEditor.swift), read from the text view's TextKit 2 layout.
 final class LineRuler: NSRulerView {
     private var lines = LineIndex("")
 
@@ -52,41 +51,6 @@ final class LineRuler: NSRulerView {
             let lineHeight = frag.textLineFragments.first?.typographicBounds.height ?? box.height
             label.draw(at: NSPoint(x: self.ruleThickness - box.width - 8, y: y + (lineHeight - box.height) / 2), withAttributes: attrs)
             return true
-        }
-    }
-}
-
-/// Finds the editor's NSTextView once the TextEditor is on screen and shows or hides the ruler on it.
-struct LineRulerAttach: NSViewRepresentable {
-    var shown: Bool
-    func makeNSView(context: Context) -> AttachView { AttachView() }
-    func updateNSView(_ view: AttachView, context: Context) { view.shown = shown }
-
-    final class AttachView: NSView {
-        var shown = false { didSet { if shown != oldValue { attach() } } }
-        private var focusedOnce = false
-        override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); attach() }
-
-        /// The TextEditor builds its text view a beat after this view joins the window, so try a few times.
-        func attach(tries: Int = 10) {
-            guard let root = window?.contentView else { return }
-            guard let tv = Self.textView(in: root), let scroll = tv.enclosingScrollView else {
-                if tries > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.attach(tries: tries - 1) } }
-                return
-            }
-            // A new window types into the text, not the Files list: SwiftUI's List would take first responder
-            // (QA 2026-11-29: Cmd-N then typing went nowhere once the sidebar became a tree).
-            if !focusedOnce, let w = window, !(w.firstResponder is NSTextView) { w.makeFirstResponder(tv) }
-            focusedOnce = true
-            if !(scroll.verticalRulerView is LineRuler) { scroll.verticalRulerView = LineRuler(textView: tv) }
-            scroll.hasVerticalRuler = true
-            scroll.rulersVisible = shown
-        }
-
-        static func textView(in view: NSView) -> NSTextView? {
-            if let tv = view as? NSTextView, tv.isEditable, !tv.isFieldEditor { return tv }   // not a TextField's editor
-            for v in view.subviews { if let tv = textView(in: v) { return tv } }
-            return nil
         }
     }
 }

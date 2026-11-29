@@ -3,15 +3,7 @@
 import SwiftUI
 
 extension EditorView {
-    var caretLabel: String {
-        #if os(iOS)
-        controller.caret
-        #else
-        guard case .insertionPoint(let i) = selection.indices(in: text) else { return "" }
-        let s = document.text, n = text.characters.distance(from: text.startIndex, to: i)
-        return Caret.label(s, upTo: s.index(s.startIndex, offsetBy: min(n, s.count)))
-        #endif
-    }
+    var caretLabel: String { controller.caret }
 
     var footer: some View {
         HStack {

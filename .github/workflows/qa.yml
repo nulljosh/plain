@@ -74,9 +74,16 @@ jobs:
           key 'keystroke "qa-note"'; key 'key code 36'; sleep 3
           find /tmp/qa -maxdepth 2 -name 'qa-note*' 2>/dev/null | head -3 | tee shots/saved.txt
           shot 7-after-save
+          # Brackets pair in code, typed at human speed (2.8): foo(1 must save as foo(1)
+          : > /tmp/qa/pair.swift
+          open -a "$APP" /tmp/qa/pair.swift --args -hasSeenWelcome YES; sleep 6; osascript -e "tell application \"$APP\" to activate"
+          for ch in f o o "(" 1; do key "keystroke \"$ch\""; sleep 0.2; done
+          key 'keystroke "s" using command down'; sleep 2
+          echo "pair: [$(cat /tmp/qa/pair.swift)]" | tee shots/pair.txt
           # Fail the run when nothing got saved (issue 22); the shots cover the rest by eye.
           test -s shots/saved.txt || { echo "::error::Cmd-S on Untitled saved no file"; exit 1; }
           grep -q "Notes" "$(head -1 shots/saved.txt)" || { echo "::error::saved file is missing the typed text"; exit 1; }
+          grep -q "foo(1)" /tmp/qa/pair.swift || { echo "::error::brackets did not pair (got: $(cat /tmp/qa/pair.swift))"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: qa-shots, path: shots, if-no-files-found: error }

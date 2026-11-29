@@ -1,11 +1,11 @@
 # Plain
 
-Repo at 2.4.0 on main. Store 1.1.0 is live on iOS and Mac (ASC 6809841903, store name Plaintxt); 2.0.0 builds are uploaded and wait for a submission slot. Plain text editor. SwiftUI `DocumentGroup` + `TextEditor`, one xcodegen target for iOS and macOS, plus a CLI. No web build. Syntax highlighting (regex + tree-sitter ready), on-save formatting (prettier/black/swiftformat).
+Repo at 2.4.0 on main. Store 1.1.0 is live on iOS and Mac (ASC 6809841903, store name Plaintxt); 2.0.0 builds are uploaded and wait for a submission slot. Plain text editor. SwiftUI `DocumentGroup` with a wrapped text view on each platform (`UITextView` in CodeEditor.swift, `NSTextView` in MacCodeEditor.swift), one xcodegen target for iOS and macOS, plus a CLI. No web build. Syntax highlighting (regex + tree-sitter ready), on-save formatting (prettier/black/swiftformat).
 
 ## Files
 
 - `ios/App/Document.swift`: `FileDocument`, UTF-8 string in and out, formats on save via Formatter
-- `ios/App/EditorView.swift`: `TextEditor`, monospaced toggle, font size, stats footer, format-on-save toggle (macOS only)
+- `ios/App/EditorView.swift`: the editor screen on both platforms (CodeEditor), monospaced toggle, font size, stats footer, format-on-save toggle (macOS only)
 - `ios/App/Formatter.swift`: Shell out to prettier/black/swiftformat; macOS only, gracefully falls back if tool missing or fails
 - `ios/App/Highlight.swift`: Regex-based syntax highlighting for code and markdown, language detection via UTType
 - `ios/App/Config.swift`: User settings loaded from `~/Library/Application Support/Plain/plain.json`, includes formatter and color preferences

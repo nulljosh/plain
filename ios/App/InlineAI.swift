@@ -10,11 +10,7 @@ struct InlineTarget {
     let label: String        // "line 12" or "selection, 3 lines"
     let text: String         // the text being rewritten
     let snapshot: String     // the whole file then; a different file now means don't apply
-    #if os(macOS)
-    let range: Range<AttributedString.Index>
-    #else
     let range: NSRange
-    #endif
 }
 
 enum InlineEdit {
@@ -31,6 +27,19 @@ enum InlineEdit {
     /// A one-line target keeps no trailing newline the model added; anything else is left as the model wrote it.
     static func fit(_ new: String, to old: String) -> String {
         old.hasSuffix("\n") ? new : String(new.reversed().drop { $0.isNewline }.reversed())
+    }
+
+    /// ⌘K's target in `t`: the selection, or the caret's line without its newline. Shared by both text views.
+    static func target(in t: String, selected: NSRange) -> InlineTarget {
+        let ns = t as NSString
+        var r = selected
+        let isLine = r.length == 0
+        if isLine {
+            r = ns.lineRange(for: NSRange(location: r.location, length: 0))
+            while r.length > 0, ns.substring(with: NSRange(location: r.location + r.length - 1, length: 1)).first?.isNewline == true { r.length -= 1 }
+        }
+        let body = ns.substring(with: r), line = ns.substring(to: r.location).filter(\.isNewline).count + 1
+        return InlineTarget(label: label(isLine ? "" : body, line: line), text: body, snapshot: t, range: r)
     }
 
     static func label(_ text: String, line: Int) -> String {
@@ -83,22 +92,7 @@ extension EditorView {
         .animation(.snappy(duration: 0.2), value: inlineTarget == nil)
     }
 
-    func startInline() {
-        #if os(macOS)
-        let s = String(text.characters)
-        let range: Range<AttributedString.Index>
-        switch selection.indices(in: text) {
-        case .ranges(let rs) where !(rs.ranges.first?.isEmpty ?? true): range = rs.ranges.first!
-        case .insertionPoint(let i): range = Self.lineRange(text, at: i)
-        default: return
-        }
-        let body = String(text[range].characters)
-        let line = text.characters[text.startIndex..<range.lowerBound].filter(\.isNewline).count + 1
-        inlineTarget = InlineTarget(label: InlineEdit.label(isLine(range) ? "" : body, line: line), text: body, snapshot: s, range: range)
-        #else
-        inlineTarget = controller.inlineTarget()
-        #endif
-    }
+    func startInline() { inlineTarget = controller.inlineTarget() }
 
     func runInline() {
         guard let t = inlineTarget, !inlinePrompt.trimmingCharacters(in: .whitespaces).isEmpty, !inlineWorking else { return }
@@ -108,58 +102,11 @@ extension EditorView {
             defer { inlineWorking = false }
             do {
                 let new = try await InlineEdit.run(ask, target: t, ext: ext)
-                #if os(macOS)
-                guard String(text.characters) == t.snapshot else { notice = "The file changed; edit not applied"; clearNotice(); return }
-                text.transform(updating: &selection) { $0.replaceSubrange(t.range, with: AttributedString(new)) }
-                #else
                 guard controller.replace(t.range, with: new, ifText: t.snapshot) else { notice = "The file changed; edit not applied"; clearNotice(); return }
-                #endif
                 inlineTarget = nil; inlinePrompt = ""
             } catch {
                 notice = error.localizedDescription; clearNotice()
             }
         }
     }
-
-    #if os(macOS)
-    /// One character was just typed at the caret: pair an opener, or step over a closer. Mac's TextEditor has no
-    /// delegate to ask first, so this fixes up the text right after the keystroke, against the document's old text.
-    func autoPair() {
-        // The selection hasn't caught up when this runs, so find the typed character by diffing old and new text.
-        guard type.kind == .code else { return }
-        let new = Array(text.characters), old = Array(document.text)
-        guard new.count == old.count + 1 else { return }
-        var p = 0
-        while p < old.count && old[p] == new[p] { p += 1 }
-        guard Array(new[(p + 1)...]) == Array(old[p...]) else { return }   // one character inserted at p, nothing else
-        let typed = new[p], next: Character? = p + 1 < new.count ? new[p + 1] : nil, prev: Character? = p > 0 ? new[p - 1] : nil
-        let c = text.characters
-        let at = c.index(c.startIndex, offsetBy: p), after = c.index(after: at)
-        if Pairs.stepsOver(typed, next: next) {
-            text.removeSubrange(at..<after)   // drop the typed closer; the caret goes past the one already there
-            let j = text.characters.index(text.startIndex, offsetBy: p + 1)
-            selection = AttributedTextSelection(range: j..<j)
-            return
-        }
-        guard let close = Pairs.closer(for: typed, prev: prev, next: next) else { return }
-        text.insert(AttributedString(String(close)), at: after)
-        let caret = text.characters.index(text.startIndex, offsetBy: p + 1)
-        selection = AttributedTextSelection(range: caret..<caret)
-    }
-
-    /// The caret's line, newline excluded.
-    static func lineRange(_ t: AttributedString, at i: AttributedString.Index) -> Range<AttributedString.Index> {
-        let c = t.characters
-        var lo = i
-        while lo > c.startIndex, !c[c.index(before: lo)].isNewline { lo = c.index(before: lo) }
-        var hi = i
-        while hi < c.endIndex, !c[hi].isNewline { hi = c.index(after: hi) }
-        return lo..<hi
-    }
-
-    private func isLine(_ r: Range<AttributedString.Index>) -> Bool {
-        guard case .insertionPoint = selection.indices(in: text) else { return false }
-        return true
-    }
-    #endif
 }

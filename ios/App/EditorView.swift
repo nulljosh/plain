@@ -7,15 +7,11 @@ struct EditorView: View {
     @AppStorage("fontSize") private var fontSize = 15.0
     @AppStorage("formatOnSave") private var formatOnSave = false
     @AppStorage("theme") private var theme = "Plain"   // picking one recolours open files
-    @State var text = AttributedString()
-    @State var selection = AttributedTextSelection()
     @State private var completing = false
     @State var notice: String?
     @State var inlineTarget: InlineTarget?   // ⌘K bar (InlineAI.swift)
     @State var inlinePrompt = ""
     @State var inlineWorking = false
-    @State private var recolorTask: Task<Void, Never>?
-    @State private var finding = false
     @State private var previewing = false
     @State private var outlining = false
     @State private var goingToLine = false
@@ -34,30 +30,20 @@ struct EditorView: View {
     @State private var quickOpening = false
     @State private var searchingFolder = false
     #endif
-    #if os(iOS)
     @AppStorage("tabWidth") private var tabWidth = 4.0
+    @StateObject var controller = EditorController()   // the wrapped text view, on both platforms
+    #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @StateObject var controller = EditorController()
     @State private var chatting = false
     #endif
 
     /// The type colour and tools go by: the file's own, or a guess while it is untitled plain text.
     var type: UTType { untitled && document.type.kind == .text ? .sniff(document.text) : document.type }
-    private var highlighter: Highlighter { Highlighter(type: type, size: fontSize, monospaced: monospaced) }
 
-    // Colour once, before the editor ever sees the string: no programmatic edit on open, so no
-    // "Edited" flag and no cursor reset when a Mac tab comes back.
     init(document: Binding<TextDocument>, fileURL: URL? = nil) {
         _document = document
         self.fileURL = fileURL
         self.untitled = fileURL == nil
-        #if os(macOS)
-        let d = UserDefaults.standard
-        let t = document.wrappedValue
-        var a = AttributedString(t.text)
-        Highlighter(type: untitled && t.type.kind == .text ? .sniff(t.text) : t.type, size: d.object(forKey: "fontSize") as? Double ?? 15, monospaced: d.bool(forKey: "monospaced")).apply(&a)
-        _text = State(initialValue: a)
-        #endif
     }
 
     var body: some View {
@@ -68,7 +54,7 @@ struct EditorView: View {
         }
         // AI on the right (tall and narrow suits a chat), Output and Terminal under the code (wide lines).
         .inspector(isPresented: $showAgent) {
-            ChatView(document: $document, selection: { selectedText }, insert: insertAtCaret)
+            ChatView(document: $document, selection: { controller.selectedText }, insert: { controller.insert($0) })
                 .inspectorColumnWidth(min: 260, ideal: 340, max: 520)
         }
         .background { panelShortcuts }
@@ -141,12 +127,6 @@ struct EditorView: View {
         }
     }
 
-    private var codeEditor: some View {
-        CodeEditor(text: $document.text, type: type, size: fontSize, monospaced: monospaced,
-                   showLineNumbers: showLineNumbers, tabWidth: Config.tabWidth, controller: controller)
-            .id(tabWidth)   // a width change restyles through a fresh view; the text lives in the document
-    }
-
     /// iPad keyboard commands. Invisible buttons, because a shortcut inside a closed iOS menu is not registered.
     private var keyboardShortcuts: some View {
         Group {
@@ -175,7 +155,7 @@ struct EditorView: View {
         VStack(spacing: 0) {
             inlineBar
             Group {
-                if previewing { HSplitView { macEditor; preview } } else { macEditor }
+                if previewing { HSplitView { codeEditor; preview } } else { codeEditor }
             }
             footer
         }
@@ -206,24 +186,6 @@ struct EditorView: View {
         .accessibilityHidden(true)
     }
 
-    /// The selected text, or nil for a bare caret (Agent context).
-    private var selectedText: String? {
-        guard case .ranges(let rs) = selection.indices(in: text) else { return nil }
-        let out = rs.ranges.map { String(text[$0].characters) }.joined(separator: "\n")
-        return out.isEmpty ? nil : out
-    }
-
-    /// Agent's Insert: the reply goes in at the caret, replacing any selection.
-    private func insertAtCaret(_ s: String) {
-        let at = selection.indices(in: text)
-        text.transform(updating: &selection) { t in
-            switch at {
-            case .insertionPoint(let i): t.insert(AttributedString(s), at: i)
-            case .ranges(let rs): if let r = rs.ranges.first { t.replaceSubrange(r, with: AttributedString(s)) }
-            }
-        }
-    }
-
     /// A Find in Folder hit asked for a line in this file: take it, once.
     private func goToPendingLine() {
         guard let url = fileURL, let line = Workspace.pendingLine.removeValue(forKey: Workspace.key(url)) else { return }
@@ -231,38 +193,16 @@ struct EditorView: View {
         Task { try? await Task.sleep(for: .milliseconds(150)); jump(to: line) }
     }
 
-    /// Puts the caret at the start of a 1-based line. TextEditor scrolls to keep the caret in view.
-    private func jump(to line: Int) {
-        let s = String(text.characters)
-        let off = LineIndex(s).offset(ofLine: line)
-        let n = s.distance(from: s.startIndex, to: String.Index(utf16Offset: off, in: s))
-        let i = text.characters.index(text.startIndex, offsetBy: n)
-        selection = AttributedTextSelection(range: i..<i)
-    }
-
-    private var macEditor: some View {
-            TextEditor(text: $text, selection: $selection)
-                // Colour lives in the view; the document stays a String.
-                .onChange(of: text) { if String(text.characters) != document.text { autoPair(); document.text = String(text.characters); recolorSoon() } }
-                .onChange(of: document.text) { if String(text.characters) != document.text { text = AttributedString(document.text); recolor() } }  // undo, revert, iCloud
-                .onChange(of: fontSize) { recolor() }
-                .onChange(of: monospaced) { recolor() }
-                .onChange(of: theme) { recolor() }
-                .lineSpacing(fontSize * 0.25)
-                .autocorrectionDisabled()
-                #if os(iOS)
-                .textInputAutocapitalization(.never)
-                .scrollDismissesKeyboard(.interactively)
-                #endif
-                .findNavigator(isPresented: $finding)
-                .scrollContentBackground(.hidden)
-                .background(LineRulerAttach(shown: showLineNumbers))
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-    }
+    private func jump(to line: Int) { controller.goTo(line: line) }
     #endif
 
     private var preview: some View { MarkdownPreviewView(text: document.text, size: fontSize) }
+
+    private var codeEditor: some View {
+        CodeEditor(text: $document.text, type: type, size: fontSize, monospaced: monospaced,
+                   showLineNumbers: showLineNumbers, tabWidth: Config.tabWidth, controller: controller)
+            .id(tabWidth)   // a width change restyles through a fresh view; the text lives in the document
+    }
 
     private func goToLine() {
         defer { lineInput = "" }
@@ -272,16 +212,12 @@ struct EditorView: View {
 
     // Ask the AI model (AI Settings) to write at the cursor. Inserts at wherever the cursor is when the answer arrives.
     private func complete() {
-        guard !completing, case .insertionPoint(let i) = selection.indices(in: text) else { return }
-        let s = String(text.characters)
-        let k = s.index(s.startIndex, offsetBy: text.characters.distance(from: text.startIndex, to: i))
+        guard !completing, let around = controller.aroundCaret else { return }
         completing = true
         Task {
             defer { completing = false }
             do {
-                let out = try await LLM.fill(prefix: String(s[..<k]), suffix: String(s[k...]), ext: type.preferredFilenameExtension ?? "txt")
-                guard case .insertionPoint(let j) = selection.indices(in: text) else { return }
-                text.transform(updating: &selection) { $0.insert(AttributedString(out), at: j) }
+                controller.insert(try await LLM.fill(prefix: around.prefix, suffix: around.suffix, ext: type.preferredFilenameExtension ?? "txt"))
             } catch {
                 notice = error.localizedDescription
                 try? await Task.sleep(for: .seconds(4))
@@ -293,28 +229,11 @@ struct EditorView: View {
     private func run(_ tool: TextTool) {
         let new = tool.apply(document.text)
         guard new != document.text else { notice = "\(tool.title): nothing to change"; clearNotice(); return }
-        document.text = new
-        text = AttributedString(new)
-        recolor()
+        document.text = new   // the text view takes it as one undoable replace
     }
 
     func clearNotice() {
         Task { try? await Task.sleep(for: .seconds(3)); notice = nil }
-    }
-
-    /// While typing, colour waits for a 250 ms pause instead of running on every key.
-    private func recolorSoon() {
-        recolorTask?.cancel()
-        recolorTask = Task { try? await Task.sleep(for: .milliseconds(250)); if !Task.isCancelled { recolor() } }
-    }
-
-    private func recolor() {
-        let h = highlighter
-        text.transform(updating: &selection) {
-            // An untitled guess that falls back to plain text drops the colour it had.
-            if untitled && h.type.kind == .text { $0.foregroundColor = nil; $0.font = nil }
-            h.apply(&$0)
-        }
     }
 
     /// AI, Find, View, Text Tools. Size and font sit in the View menu on iOS and the Text menu bar menu on the Mac.
@@ -349,7 +268,7 @@ struct EditorView: View {
             #else
             Button { showAgent.toggle() } label: { Label("AI", systemImage: "sparkles") }
                 .help("AI sidebar (⇧⌘K). ⌘K edits the line or selection; ⌘↩ writes at the cursor")
-            Button { finding.toggle() } label: { Label("Find and Replace", systemImage: "magnifyingglass") }
+            Button { controller.find() } label: { Label("Find and Replace", systemImage: "magnifyingglass") }
                 .help("Find and replace")
             Menu {
                 Toggle(isOn: $showLineNumbers) { Label("Line Numbers", systemImage: "list.number") }
