@@ -10,6 +10,7 @@ struct EditorView: View {
     @State private var selection = AttributedTextSelection()
     @State private var completing = false
     @State private var notice: String?
+    @State private var recolorTask: Task<Void, Never>?
     @State private var finding = false
     @State private var previewing = false
     @State private var outlining = false
@@ -209,7 +210,7 @@ struct EditorView: View {
     private var macEditor: some View {
             TextEditor(text: $text, selection: $selection)
                 // Colour lives in the view; the document stays a String.
-                .onChange(of: text) { if String(text.characters) != document.text { document.text = String(text.characters); recolor() } }
+                .onChange(of: text) { if String(text.characters) != document.text { document.text = String(text.characters); recolorSoon() } }
                 .onChange(of: document.text) { if String(text.characters) != document.text { text = AttributedString(document.text); recolor() } }  // undo, revert, iCloud
                 .onChange(of: fontSize) { recolor() }
                 .onChange(of: monospaced) { recolor() }
@@ -267,6 +268,12 @@ struct EditorView: View {
         Task { try? await Task.sleep(for: .seconds(3)); notice = nil }
     }
 
+    /// While typing, colour waits for a 250 ms pause instead of running on every key.
+    private func recolorSoon() {
+        recolorTask?.cancel()
+        recolorTask = Task { try? await Task.sleep(for: .milliseconds(250)); if !Task.isCancelled { recolor() } }
+    }
+
     private func recolor() {
         let h = highlighter
         text.transform(updating: &selection) {
@@ -279,6 +286,7 @@ struct EditorView: View {
     private var footer: some View {
         HStack {
             if let notice { Text(notice).foregroundStyle(.red).lineLimit(1) }
+            else if type.kind != .text && document.text.utf8.count > Highlighter.limit { Text("Large file: no colour").foregroundStyle(.secondary) }
             Spacer()
             formatMenu
             Text(Stats(document.text).summary).monospacedDigit().foregroundStyle(.secondary)

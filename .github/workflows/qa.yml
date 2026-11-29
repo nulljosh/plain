@@ -55,7 +55,7 @@ jobs:
           shot 1-open-panels-hidden 3
           key 'keystroke "j" using command down'; shot 2-cmd-j-panel
           key 'keystroke "s" using {control down, command down}'; shot 3-files-no-folder
-          ax button "Open Folder…"; shot 3b-open-panel 3
+          key 'keystroke "o" using {control down, command down}'; shot 3b-open-panel 3
           key 'keystroke "g" using {shift down, command down}'; sleep 1
           key 'keystroke "/tmp/qa"'; key 'key code 36'; sleep 2; key 'key code 36'
           shot 3c-files-listed 3

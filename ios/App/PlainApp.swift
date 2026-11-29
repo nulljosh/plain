@@ -33,13 +33,17 @@ struct PlainApp: App {
 }
 
 #if os(macOS)
-/// Text size, font and format-on-save live in the menu bar, so the toolbar keeps three buttons.
+/// Open Folder (⌃⌘O) in File; text size, font and format-on-save in Text, so the toolbar keeps three buttons.
 struct TextCommands: Commands {
     @AppStorage("fontSize") private var fontSize = 15.0
     @AppStorage("monospaced") private var monospaced = false
     @AppStorage("formatOnSave") private var formatOnSave = false
 
     var body: some Commands {
+        CommandGroup(after: .newItem) {
+            Button("Open Folder…") { Workspace.pick(near: NSDocumentController.shared.currentDocument?.fileURL) }
+                .keyboardShortcut("o", modifiers: [.control, .command])
+        }
         CommandMenu("Text") {
             Button("Bigger") { fontSize = min(40, fontSize + 1) }.keyboardShortcut("=", modifiers: .command)
             Button("Smaller") { fontSize = max(9, fontSize - 1) }.keyboardShortcut("-", modifiers: .command)

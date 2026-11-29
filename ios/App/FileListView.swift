@@ -85,6 +85,7 @@ enum Workspace {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         remember(url)
         UserDefaults.standard.set(url.path, forKey: "filesFolder")
+        UserDefaults.standard.set(true, forKey: "showFiles")   // picked from the menu: show what was picked
     }
 
     /// Opens a path relative to the folder in its own tab, with the caret on `line` (1-based) when given.

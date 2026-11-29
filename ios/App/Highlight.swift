@@ -66,7 +66,11 @@ struct Highlighter {
     var monospaced: Bool
 
     /// The pass shared by the SwiftUI string (Mac) and the UITextView (iOS). Plain text has none.
+    /// Above this many UTF-8 bytes there is no colour: highlighting costs about 1.3 s per MB (measured 2026-11-29).
+    static let limit = 300_000
+
     func spans(_ s: String) -> [Span] {
+        guard s.utf8.count <= Self.limit else { return [] }
         var out: [Span] = []
         func paint(_ r: some RegexComponent, _ color: Color? = nil, _ face: Face? = nil) {
             for m in s.matches(of: r) { out.append(Span(range: m.range, color: color, face: face)) }

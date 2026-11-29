@@ -233,6 +233,11 @@ final class MarkdownPreviewTests: XCTestCase {
         XCTAssertTrue(FolderSearch.lines(in: "abc", matching: "").isEmpty)
         XCTAssertTrue(FolderSearch.lines(in: "abc", matching: "z").isEmpty)
     }
+    func testLargeFileHasNoColour() {
+        let h = Highlighter(type: .swiftSource, size: 15, monospaced: false)
+        XCTAssertFalse(h.spans("let a = 1").isEmpty)
+        XCTAssertTrue(h.spans(String(repeating: "let a = 1\n", count: Highlighter.limit / 10 + 1)).isEmpty)
+    }
     func testFileTree() {
         let t = FileTree.build(["b.txt", "src/z.swift", "src/a/x.swift", "a.md", "file10.txt", "file2.txt"])
         XCTAssertEqual(t.map(\.name), ["src", "a.md", "b.txt", "file2.txt", "file10.txt"])   // folders first, Finder order

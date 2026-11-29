@@ -5,10 +5,11 @@
 - [ ] Refresh README screenshots from that QA run.
 - [ ] Landing footer animation: more variance and detail.
 - [ ] TUI (only a CLI exists: `plain <file>`, `plain stat`).
-- [ ] Ship 1.7.0 (graphite icon, blue caret, Files folder that persists, ⌘P quick open, ⇧⌘F find in folder, simpler toolbar, Agent on the right model) for iOS and Mac. Needs Xcode 26, so archive and upload from Joshua's Mac; Dad's Mac has Xcode 15.2. One submission a week: 1.1.0 went live 2026-11-29.
-- [ ] Windowed large-file mode. Profile a very large file first.
+- [ ] Ship 1.8.0 (graphite icon, blue caret, Files folder that persists, ⌘P quick open, ⇧⌘F find in folder, simpler toolbar, Agent on the right model) for iOS and Mac. Needs Xcode 26, so archive and upload from Joshua's Mac; Dad's Mac has Xcode 15.2. One submission a week: 1.1.0 went live 2026-11-29.
+- [ ] Windowed large-file mode: colour only the visible range so big files keep colour (profiled 2026-11-29, highlight is linear at 1.3 s/MB).
 
 ## Done
+- 2026-11-29: 1.8.0. Typing no longer recolours on every key (measured 1.3 s per MB): colour waits for a 250 ms pause, and files over 300 KB show "Large file: no colour". Open Folder… is ⌃⌘O in the File menu and shows the sidebar.
 - 2026-11-29: 1.7.0. The Files sidebar is a folder tree (folders first, Finder order, collapsible) instead of a flat list of names.
 - 2026-11-29: 1.6.0. A Find in Folder hit opens its file with the caret on the matching line, whether that file was already open or not.
 - 2026-11-29: 1.5.0. ⇧⌘F Find in Folder: searches every text file in the Files folder (skips over 2 MB and non-UTF-8) on a background task; click a hit to open the file. Also in the View menu.
