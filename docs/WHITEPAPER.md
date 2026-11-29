@@ -2,7 +2,7 @@
 
 **v1.0.0** | September 2026
 
-A text editor that writes no editor code. Every text editor on the App Store reinvents undo, autosave, and file handling badly, when the OS already ships all three, tested against millions of documents, for free. Plain exists to prove that a real editor needs almost none of its own code: it's a SwiftUI `DocumentGroup` around a `TextEditor`, shipped for macOS, iOS and iPadOS from one target, with a small command line tool that shares its only piece of logic.
+A text editor that writes no editor code. Every text editor on the App Store reinvents undo, autosave, and file handling badly, when the OS already ships all three, tested against millions of documents, for free. Plain exists to prove that a real editor needs almost none of its own code: it's a SwiftUI `DocumentGroup` around the system text view, shipped for macOS, iOS and iPadOS from one target, with a small command line tool that shares its only piece of logic.
 
 ## Core Mechanic: The Document Is a String
 
