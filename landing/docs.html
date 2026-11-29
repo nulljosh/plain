@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plain Docs</title>
+<meta name="description" content="How to use Plain: shortcuts, AI setup, plain.json settings, the command line tool, and how the app is built.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://plain.jaybulb.com/docs.html">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0b0d" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="tokens.css">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:var(--wrap);margin:0 auto;padding:20px 16px}
+.top a.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:600}
+.top a.brand img{width:28px;height:28px}
+.wrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px;max-width:var(--wrap);margin:0 auto;padding:16px 16px 96px}
+nav.toc{position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;gap:6px;font-size:15px}
+nav.toc a{color:var(--sub);text-decoration:none;padding:2px 0}
+nav.toc a:hover{color:var(--text)}
+main{max-width:var(--measure)}
+h1{font-size:36px;letter-spacing:-.02em;line-height:1.15;margin-bottom:12px}
+h2{font-size:22px;letter-spacing:-.01em;margin:48px 0 12px;scroll-margin-top:16px}
+p{margin-bottom:14px;color:var(--sub)}
+.lead{font-size:18px}
+code{font-family:var(--mono);font-size:.9em;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--text)}
+pre{font-family:var(--mono);font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;margin:0 0 16px;color:var(--text)}
+pre code{background:none;border:0;padding:0}
+.tbl{overflow-x:auto;margin:0 0 16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--text)}
+td:first-child{white-space:nowrap}
+td{color:var(--sub)}
+.back{display:inline-block;margin-top:48px}
+@media (max-width:720px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:4px 16px}
+  td:first-child{white-space:normal}
+  h1{font-size:30px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="icon.svg" alt="">Plain</a>
+  <a href="https://github.com/nulljosh/plain">GitHub</a>
+</header>
+<div class="wrap">
+<nav class="toc" aria-label="Docs">
+  <a href="#start">Start</a>
+  <a href="#keys">Shortcuts</a>
+  <a href="#ai">AI</a>
+  <a href="#settings">Settings</a>
+  <a href="#cli">Command line</a>
+  <a href="#build">How it is built</a>
+</nav>
+<main>
+<h1>Plain docs</h1>
+<p class="lead">Plain is a text editor for Mac, iPhone and iPad. The file is a string. The system handles open, save, autosave, versions, iCloud and undo. Plain adds colour, counts and a few tools.</p>
+
+<h2 id="start">Start</h2>
+<p>Open any <code>.txt</code>, <code>.md</code> or source file, or make a new one. Type. That is it. The footer shows encoding, line endings, line and column, and counts of lines, words and characters. Plain keeps the encoding and line endings the file already had.</p>
+<p>On Mac, a bare launch opens <code>plain.json</code>, your settings. Closing the last window quits.</p>
+
+<h2 id="keys">Shortcuts</h2>
+<div class="tbl"><table>
+<tr><th>Keys</th><th>What it does</th></tr>
+<tr><td><code>⌘L</code></td><td>Go to line</td></tr>
+<tr><td><code>⇧⌘O</code></td><td>Outline: headings or symbols to jump to</td></tr>
+<tr><td><code>⇧⌘P</code></td><td>Markdown preview</td></tr>
+<tr><td><code>⇧⌘N</code></td><td>Line numbers on or off</td></tr>
+<tr><td><code>⇧⌘M</code></td><td>Monospaced on or off</td></tr>
+<tr><td><code>⌘=</code> <code>⌘-</code> <code>⌘0</code></td><td>Bigger, smaller, actual size</td></tr>
+<tr><td><code>⌘K</code></td><td>Edit with AI: rewrite the selection or line in place</td></tr>
+<tr><td><code>⇧⌘K</code></td><td>Agent chat about the file</td></tr>
+<tr><td><code>⌘↩</code></td><td>Complete at the cursor with local Ollama (Mac)</td></tr>
+<tr><td><code>⌘P</code></td><td>Quick open from the Files folder (Mac)</td></tr>
+<tr><td><code>⇧⌘F</code></td><td>Find in the Files folder (Mac)</td></tr>
+<tr><td><code>⌃⌘S</code></td><td>Files sidebar (Mac)</td></tr>
+<tr><td><code>⌘J</code></td><td>Agent, Output and Terminal panel (Mac)</td></tr>
+</table></div>
+
+<h2 id="ai">AI</h2>
+<p>Nothing is sent anywhere until you pick a model in AI Settings. Four providers:</p>
+<div class="tbl"><table>
+<tr><th>Provider</th><th>Where it runs</th></tr>
+<tr><td>Apple Intelligence</td><td>On the device</td></tr>
+<tr><td>Ollama</td><td>On your Mac. Also fills in code with <code>⌘↩</code></td></tr>
+<tr><td>Claude</td><td>Anthropic, with your own API key</td></tr>
+<tr><td>OpenAI-compatible</td><td>Any server you point at: LM Studio, llama.cpp and the like</td></tr>
+</table></div>
+<p>API keys live in the Keychain on your device and are never sent to us. Inserts from the model are code only, with no chatter around them.</p>
+
+<h2 id="settings">Settings</h2>
+<p>Settings are a text file at <code>~/Library/Application Support/Plain/plain.json</code>. Save it and Plain applies it. These are the keys and their defaults:</p>
+<pre><code>{
+  "fontSize": 15,
+  "tabWidth": 4,
+  "monospaced": false,
+  "model": "qwen2.5-coder:1.5b-base",
+  "formatOnSave": false,
+  "keywordColor": "#1660E8",
+  "stringColor": "#34C759",
+  "numberColor": "#FF9500",
+  "commentColor": "#8E8E93",
+  "linkColor": "#007AFF"
+}</code></pre>
+<p><code>formatOnSave</code> runs prettier, black or swiftformat on Mac, and quietly does nothing if the tool is not installed. Saving never fails because of it.</p>
+
+<h2 id="cli">Command line</h2>
+<pre><code>plain notes.txt          open in Plain
+plain stat notes.txt     count lines, words, chars
+cat x | plain stat       count stdin
+plain edit notes.txt     edit in the terminal (^S save, ^Q quit)</code></pre>
+<p>Build it with <code>swiftc -O -o plain ios/App/Stats.swift cli/*.swift</code>.</p>
+
+<h2 id="build">How it is built</h2>
+<p>One SwiftUI target for iOS and macOS on a <code>DocumentGroup</code>, plus the CLI. No web view, no rendering layer. The only shared logic is <code>Stats.swift</code>. The full file by file map is in <a href="https://github.com/nulljosh/plain/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a>.</p>
+<pre><code>cd ios &amp;&amp; xcodegen generate &amp;&amp; open Plain.xcodeproj</code></pre>
+<p>Needs macOS 26 or iOS 26. Tests run on every push; the QA workflow runs the real sandboxed Mac app and screenshots each shortcut.</p>
+
+<a class="back" href="/">&larr; Back to Plain</a>
+</main>
+</div>
+</body>
+</html>

@@ -7,7 +7,3 @@ directory = "./landing"
 [[routes]]
 pattern = "plain.jaybulb.com"
 custom_domain = true
-
-[[routes]]
-pattern = "plaintxt.jaybulb.com"
-custom_domain = true
