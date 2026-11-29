@@ -19,7 +19,7 @@ extension TextTool: AppEnum {
 
 struct CleanUpTextIntent: AppIntent {
     static let title: LocalizedStringResource = "Clean Up Text"
-    static let description = IntentDescription("Runs one of Plaintxt's Text Tools on some text and returns the result.")
+    static let description = IntentDescription("Runs one of Plain's Text Tools on some text and returns the result.")
 
     @Parameter(title: "Tool") var tool: TextTool
     @Parameter(title: "Text", inputOptions: String.IntentInputOptions(multiline: true)) var text: String

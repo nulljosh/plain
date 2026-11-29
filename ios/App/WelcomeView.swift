@@ -13,7 +13,7 @@ struct WelcomeView: View {
                 VStack(alignment: .leading, spacing: 48) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("Welcome to").foregroundStyle(.tint)
-                        Text("Plaintxt")
+                        Text("Plain")
                     }
                     .font(.largeTitle.bold())
                     VStack(alignment: .leading, spacing: 32) {
