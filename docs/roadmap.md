@@ -5,10 +5,11 @@
 - [ ] Refresh README screenshots from that QA run.
 - [ ] Landing footer animation: more variance and detail.
 - [ ] TUI (only a CLI exists: `plain <file>`, `plain stat`).
-- [ ] Ship 1.1.1 (graphite icon, blue caret) for iOS and Mac. Needs Xcode 26, so archive and upload from Joshua's Mac; Dad's Mac has Xcode 15.2. One submission a week: 1.1.0 went live 2026-11-29.
-- [ ] Cmd-P quick open by filename; windowed large-file mode.
+- [ ] Ship 1.2.0 (graphite icon, blue caret, Files folder, quick open, simpler toolbar) for iOS and Mac. Needs Xcode 26, so archive and upload from Joshua's Mac; Dad's Mac has Xcode 15.2. One submission a week: 1.1.0 went live 2026-11-29.
+- [ ] Windowed large-file mode. Profile a very large file first.
 
 ## Done
+- 2026-11-29: 1.2.0. ⌘P quick open by filename from the Files folder. The Files sidebar lists a folder you pick (it was always empty under the sandbox). Toolbar cut to Find, View, Text Tools; size, Monospaced and Format on Save moved to a Text menu on the Mac and the View menu on iOS. Older plain.json files gain new settings. QA workflow fails when ⌘S saves nothing.
 - 2026-10-05: iOS gets line numbers with a gutter that follows the text, Go to Line, an outline of headings and symbols that jumps the caret, and a read-only Markdown preview (side by side on iPad). The iOS editor is now a wrapped UITextView; TextDocument is unchanged. Unit tests for the line math, outline and preview parsing.
 - 2026-09-03: v1.0.0 scaffold. DocumentGroup + TextEditor, iOS+macOS one target, CLI, Stats self-check.
 - 2026-09-03: Markdown and code files save in place; UIFileSharingEnabled + LSSupportsOpeningDocumentsInPlace. Syntax highlighting for code/Markdown blocks via regex Highlighter. Local Ollama completion on macOS (⌘↩, qwen2.5-coder). Deployment target bumped to iOS 26/macOS 26. Completions stop at blank line.

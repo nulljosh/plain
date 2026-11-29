@@ -33,6 +33,23 @@ enum Workspace {
         }
         return out.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
+
+    /// Open panel for a folder, starting next to `near`. The pick is shared through the "filesFolder" default.
+    static func pick(near: URL?) {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.prompt = "Open"
+        panel.directoryURL = folder ?? near?.deletingLastPathComponent()
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        UserDefaults.standard.set(url.path, forKey: "filesFolder")
+    }
+
+    /// Opens a path relative to the folder in its own tab.
+    static func open(_ path: String) {
+        guard let root = folder else { return }
+        NSDocumentController.shared.openDocument(withContentsOf: root.appendingPathComponent(path), display: true) { _, _, _ in }
+    }
 }
 
 struct FileListView: View {
@@ -66,7 +83,7 @@ struct FileListView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(files, id: \.self) { file in
-                            FileRow(path: file, action: { open(file) })
+                            FileRow(path: file, action: { Workspace.open(file) })
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -84,18 +101,8 @@ struct FileListView: View {
     }
 
     private func pick() {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.prompt = "Open"
-        panel.directoryURL = Workspace.folder ?? near?.deletingLastPathComponent()
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        if url.path == folderPath { load() } else { folderPath = url.path }
-    }
-
-    private func open(_ path: String) {
-        guard let root = Workspace.folder else { return }
-        NSDocumentController.shared.openDocument(withContentsOf: root.appendingPathComponent(path), display: true) { _, _, _ in }
+        Workspace.pick(near: near)
+        load()   // same folder picked again: rescan
     }
 }
 

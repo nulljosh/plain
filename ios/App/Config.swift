@@ -30,9 +30,15 @@ enum Config {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Plain")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let u = dir.appendingPathComponent("plain.json")
-        if !FileManager.default.fileExists(atPath: u.path) {
-            try? JSONSerialization.data(withJSONObject: defaults, options: [.prettyPrinted, .sortedKeys]).write(to: u)
+        // A new file gets every default; an older one gets the settings added since, keeping the user's values.
+        // A file that isn't valid JSON (mid-edit) is left alone.
+        var merged = defaults
+        if let d = try? Data(contentsOf: u) {
+            guard let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+                  !Set(defaults.keys).isSubset(of: o.keys) else { return u }
+            merged.merge(o) { _, mine in mine }
         }
+        try? JSONSerialization.data(withJSONObject: merged, options: [.prettyPrinted, .sortedKeys]).write(to: u)
         return u
     }
 

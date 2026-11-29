@@ -213,4 +213,13 @@ final class MarkdownPreviewTests: XCTestCase {
         for s in ["**unclosed", "[a](", "`", "_*_*", "\u{0}"] { XCTAssertFalse(String(MarkdownPreview.inline(s).characters).isEmpty) }
     }
     func testNeverChangesInput() { let t = "# x\n- y"; _ = MarkdownPreview.blocks(t); XCTAssertEqual(t, "# x\n- y") }
+
+    func testQuickOpenRank() {
+        let files = ["README.md", "ios/App/EditorView.swift", "ios/App/Stats.swift", "docs/roadmap.md", "cli/main.swift"]
+        XCTAssertEqual(QuickOpen.rank("stats", in: files).first, "ios/App/Stats.swift")       // name prefix
+        XCTAssertEqual(QuickOpen.rank("view", in: files), ["ios/App/EditorView.swift"])       // name contains
+        XCTAssertEqual(QuickOpen.rank("rdmp", in: files), ["docs/roadmap.md"])               // in order
+        XCTAssertEqual(QuickOpen.rank("zzz", in: files), [])
+        XCTAssertEqual(QuickOpen.rank("", in: files), files)
+    }
 }

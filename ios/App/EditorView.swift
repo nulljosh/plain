@@ -24,6 +24,7 @@ struct EditorView: View {
     // Files sidebar and the Agent/Output/Terminal panel start hidden (issue 25): ⌃⌘S and ⌘J.
     @AppStorage("showFiles") private var showFiles = false
     @AppStorage("showPanel") private var showPanel = false
+    @State private var quickOpening = false
     #endif
     #if os(iOS)
     @AppStorage("tabWidth") private var tabWidth = 4.0
@@ -58,6 +59,7 @@ struct EditorView: View {
             macosContent
         }
         .background { panelShortcuts }
+        .sheet(isPresented: $quickOpening) { QuickOpenSheet(near: fileURL) }
         #else
         editorPane
         #endif
@@ -168,12 +170,13 @@ struct EditorView: View {
         }
     }
 
-    /// ⌃⌘S, ⌘J and ⌘↩ (complete at the cursor with the local model, code only). Invisible buttons, so the shortcut works without opening a menu and fires once.
+    /// ⌃⌘S, ⌘J, ⌘P (quick open) and ⌘↩ (complete at the cursor with the local model, code only). Invisible buttons, so the shortcut works without opening a menu and fires once.
     private var panelShortcuts: some View {
         Group {
             Button("Files") { showFiles.toggle() }.keyboardShortcut("s", modifiers: [.control, .command])
             Button("Panel") { showPanel.toggle() }.keyboardShortcut("j", modifiers: .command)
             Button("Complete") { if type.kind == .code { complete() } }.keyboardShortcut(.return, modifiers: .command)
+            Button("Quick Open") { quickOpening = true }.keyboardShortcut("p", modifiers: .command)
         }
         .opacity(0)
         .accessibilityHidden(true)
@@ -320,6 +323,7 @@ struct EditorView: View {
                     .keyboardShortcut("o", modifiers: [.command, .shift])
                 Toggle(isOn: $previewing) { Label("Markdown Preview", systemImage: "doc.richtext") }
                 Divider()
+                Button { quickOpening = true } label: { Label("Quick Open  ⌘P", systemImage: "magnifyingglass.circle") }
                 Toggle(isOn: $showFiles) { Label("Files  ⌃⌘S", systemImage: "sidebar.left") }
                 Toggle(isOn: $showPanel) { Label("Agent, Output, Terminal  ⌘J", systemImage: "rectangle.bottomthird.inset.filled") }
             } label: { Label("View", systemImage: "sidebar.squares.left") }
