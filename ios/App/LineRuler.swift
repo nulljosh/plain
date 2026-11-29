@@ -75,7 +75,7 @@ struct LineRulerAttach: NSViewRepresentable {
                 return
             }
             // A new window types into the text, not the Files list: SwiftUI's List would take first responder
-            // (QA 2026-11-30: Cmd-N then typing went nowhere once the sidebar became a tree).
+            // (QA 2026-11-29: Cmd-N then typing went nowhere once the sidebar became a tree).
             if !focusedOnce, let w = window, !(w.firstResponder is NSTextView) { w.makeFirstResponder(tv) }
             focusedOnce = true
             if !(scroll.verticalRulerView is LineRuler) { scroll.verticalRulerView = LineRuler(textView: tv) }
@@ -84,7 +84,7 @@ struct LineRulerAttach: NSViewRepresentable {
         }
 
         static func textView(in view: NSView) -> NSTextView? {
-            if let tv = view as? NSTextView, tv.isEditable { return tv }
+            if let tv = view as? NSTextView, tv.isEditable, !tv.isFieldEditor { return tv }   // not a TextField's editor
             for v in view.subviews { if let tv = textView(in: v) { return tv } }
             return nil
         }
