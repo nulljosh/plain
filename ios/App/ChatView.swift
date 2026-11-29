@@ -1,11 +1,9 @@
-// Chat about the open file. The Mac asks Ollama on localhost; iPhone and iPad ask Apple's on-device model.
+// Chat about the open file. Apple's on-device model first; a Mac without Apple Intelligence asks Ollama on localhost.
 // ponytail: no streaming, one request at a time, no persistence. Add if needed.
 
 import SwiftUI
 import Foundation
-#if os(iOS)
 import FoundationModels
-#endif
 
 struct Message: Identifiable {
     let id = UUID()
@@ -91,7 +89,13 @@ struct ChatView: View {
                 #if os(iOS)
                 let reply = try await Self.onDevice(context: context, question: text)
                 #else
-                let reply = try await Complete.fill(prefix: context + "\n\nUser: " + text, suffix: "")
+                let reply: String
+                if case .available = SystemLanguageModel.default.availability {
+                    reply = try await Self.onDevice(context: context, question: text)
+                } else {
+                    do { reply = try await Complete.chat(system: Self.instructions, user: context + "\n\nQuestion: " + text) }
+                    catch CompleteError.offline { throw Unavailable() }
+                }
                 #endif
                 messages.append(Message(text: reply.trimmingCharacters(in: .whitespaces), isUser: false))
             } catch {
@@ -100,15 +104,19 @@ struct ChatView: View {
         }
     }
 
-    #if os(iOS)
+    static let instructions = "You help with the file open in a plain text editor. Answer briefly and plainly."
+
     struct Unavailable: LocalizedError {
+        #if os(iOS)
         var errorDescription: String? { "Chat needs Apple Intelligence turned on in Settings." }
+        #else
+        var errorDescription: String? { "Chat needs Apple Intelligence (System Settings) or Ollama (ollama.com) running." }
+        #endif
     }
 
     static func onDevice(context: String, question: String) async throws -> String {
         guard case .available = SystemLanguageModel.default.availability else { throw Unavailable() }
-        let session = LanguageModelSession(instructions: "You help with the file open in a plain text editor. Answer briefly and plainly.")
+        let session = LanguageModelSession(instructions: instructions)
         return try await session.respond(to: context + "\n\nQuestion: " + question).content
     }
-    #endif
 }

@@ -123,7 +123,18 @@ final class CompleteTests: XCTestCase {
         do { _ = try await Complete.fill(prefix: "x", suffix: ""); XCTFail("should throw") }
         catch { XCTAssertEqual(error.localizedDescription, CompleteError.offline.localizedDescription) }
     }
+    func testPickModel() {
+        let base = "qwen2.5-coder:1.5b-base"
+        XCTAssertEqual(Complete.pick([base, "llama3.2:latest"], wanted: base, chat: false), base)
+        XCTAssertEqual(Complete.pick(["qwen2.5-coder:7b-base"], wanted: base, chat: false), "qwen2.5-coder:7b-base")
+        XCTAssertNil(Complete.pick(["llama3.2:latest"], wanted: base, chat: false))           // FIM needs Qwen coder
+        XCTAssertEqual(Complete.pick([base, "llama3.2:latest"], wanted: "qwen2.5-coder:1.5b", chat: true), "llama3.2:latest")
+        XCTAssertEqual(Complete.pick(["llama3.2:latest", "qwen2.5-coder:7b"], wanted: "x", chat: true), "qwen2.5-coder:7b")
+        XCTAssertEqual(Complete.pick(["llama3.2:latest"], wanted: "llama3.2", chat: true), "llama3.2:latest")
+        XCTAssertNil(Complete.pick([base, "nomic-embed-text"], wanted: "x", chat: true))
+    }
     func testMessages() {
+        XCTAssertTrue(CompleteError.noModel("m").localizedDescription.contains("ollama pull m"))
         XCTAssertTrue(CompleteError.badStatus(404).localizedDescription.contains("ollama pull"))
         XCTAssertTrue(CompleteError.badStatus(500).localizedDescription.contains("500"))
     }
