@@ -87,3 +87,35 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: qa-shots, path: shots, if-no-files-found: error }
+      - name: Pack the app for the older-macOS job
+        if: always()
+        run: ditto -c -k --keepParent dd/Build/Products/Debug/Plain.app Plain.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: plain-app, path: Plain.zip, if-no-files-found: error }
+
+  # 3.0 runs on macOS 14: launch the same build on the oldest Macs GitHub has and make sure it stays up.
+  older-macos:
+    needs: mac
+    if: always()
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: plain-app }
+      - name: Launch on ${{ matrix.os }}
+        run: |
+          sw_vers -productVersion
+          ditto -x -k Plain.zip . && echo "# hello" > /tmp/old.md
+          open -a "$PWD/Plain.app" /tmp/old.md --args -hasSeenWelcome YES; sleep 12
+          screencapture -x launch-${{ matrix.os }}.png
+          pgrep -x Plain || { echo "::error::Plain did not stay up on $(sw_vers -productVersion)"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-${{ matrix.os }}
+          path: launch-${{ matrix.os }}.png

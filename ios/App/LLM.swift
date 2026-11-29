@@ -95,13 +95,16 @@ enum LLM {
 
     // MARK: providers
 
+    /// Apple Intelligence: iOS/macOS 26 with it turned on. Older systems (back to macOS 14 and iOS 17) say no here
+    /// and Automatic falls through to Ollama.
     private static var appleReady: Bool {
+        guard #available(iOS 26, macOS 26, *) else { return false }
         if case .available = SystemLanguageModel.default.availability { return true }
         return false
     }
 
     private static func apple(_ user: String, system: String) async throws -> String {
-        guard appleReady else { throw LLMError.unavailable }
+        guard #available(iOS 26, macOS 26, *), appleReady else { throw LLMError.unavailable }
         return try await LanguageModelSession(instructions: system).respond(to: user).content
     }
 
