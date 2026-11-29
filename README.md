@@ -1,6 +1,6 @@
 <img src="brand/icon.svg" width="80">
 
-![version](https://img.shields.io/badge/version-v2.4.0-blue) ![license](https://img.shields.io/badge/license-Apache%202.0-blue)
+![version](https://img.shields.io/badge/version-v2.5.0-blue) ![license](https://img.shields.io/badge/license-Apache%202.0-blue)
 
 A plain text editor for Mac, iPhone and iPad, with the AI you pick. Native, no web view.
 
