@@ -63,6 +63,7 @@ enum Config {
 }
 
 /// A named set of the five code colours. Picking one writes them into plain.json, so the file stays the truth.
+/// They keep to brand/BRAND.md: cool greys and blues, green allowed; no pink, red, purple or teal.
 struct Theme: Identifiable {
     let name: String
     let colors: [String: String]
@@ -73,8 +74,8 @@ extension Config {
     static let themes: [Theme] = [
         Theme(name: "Plain", colors: ["keywordColor": "#1660E8", "stringColor": "#34C759", "numberColor": "#FF9500", "commentColor": "#8E8E93", "linkColor": "#007AFF"]),
         Theme(name: "Graphite", colors: ["keywordColor": "#5B6270", "stringColor": "#7D8590", "numberColor": "#6E7681", "commentColor": "#A1A7AE", "linkColor": "#4A5260"]),
-        Theme(name: "Ocean", colors: ["keywordColor": "#0A84FF", "stringColor": "#30B0C7", "numberColor": "#5E5CE6", "commentColor": "#8E8E93", "linkColor": "#40C8E0"]),
-        Theme(name: "Sunset", colors: ["keywordColor": "#FF375F", "stringColor": "#FF9F0A", "numberColor": "#BF5AF2", "commentColor": "#98989D", "linkColor": "#FF6482"]),
+        Theme(name: "Ocean", colors: ["keywordColor": "#0A84FF", "stringColor": "#5AC8FA", "numberColor": "#3D8BFF", "commentColor": "#8E8E93", "linkColor": "#409CFF"]),
+        Theme(name: "Slate", colors: ["keywordColor": "#3D8BFF", "stringColor": "#8FA3BF", "numberColor": "#6B7C93", "commentColor": "#9AA0A8", "linkColor": "#5A9CFF"]),
         Theme(name: "Forest", colors: ["keywordColor": "#248A3D", "stringColor": "#7DA03A", "numberColor": "#A2845E", "commentColor": "#8E8E93", "linkColor": "#30A46C"]),
     ]
 

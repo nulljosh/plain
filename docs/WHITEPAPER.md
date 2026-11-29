@@ -11,7 +11,7 @@ A text editor that writes no editor code. Every text editor on the App Store rei
 Everything a text editor is normally judged on comes from the framework, because the framework already solved it better than a rewrite would:
 
 - Open, save, autosave, rename and Open Recent from `DocumentGroup`.
-- Undo and redo, selection, find, dictation and VoiceOver from `TextEditor`, which is `NSTextView` on Mac and `UITextView` on iOS.
+- Undo and redo, selection, find, dictation and VoiceOver from the system text view (`NSTextView` on Mac, `UITextView` on iOS), wrapped for SwiftUI.
 - iCloud Drive, document versions and the Files app from the document architecture.
 - Window tabs on macOS, split view on iPad.
 
@@ -19,7 +19,7 @@ The app adds three things on top: a monospaced toggle, a font size stepper, and 
 
 ## Stats
 
-`Highlight.swift` colours code and Markdown with a handful of regexes over the `AttributedString` the iOS 26 `TextEditor` edits natively: one keyword list for every language, whole file recoloured per keystroke. `Complete.swift` is a single POST to Ollama on localhost with a fill-in-the-middle prompt, wired to ⌘↩ on the Mac. Neither touches how text is drawn.
+`Highlight.swift` colours code and Markdown with a handful of regexes, drawn as attributes on the text view's own storage. Above 300 KB only the lines on screen are coloured.
 
 Errors are surfaced, not swallowed: a completion that fails says why in the footer (Ollama down, model missing, bad reply), a file in any encoding opens, and a settings value of the wrong shape is ignored rather than crashing, because a text editor that crashes on a bad settings file or an odd encoding has failed at the one job it has. `PlainTests` covers stats, colouring, document round-trips, config parsing and the completion error path.
 

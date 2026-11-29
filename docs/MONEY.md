@@ -1,6 +1,6 @@
-# Plaintxt Money
+# Plain money
 
-How Plaintxt makes money. The company plan is `REVENUE.md` in the Code root; the ledger is `GTM.md`.
+How Plain makes money. The company plan is `REVENUE.md` in the Code root; the ledger is `GTM.md`.
 
 ## Price and rail
 
@@ -33,16 +33,16 @@ Confirm the ASC record 6809841903 and its status. The repo notes say there is no
 
 ## Million, billion, trillion
 
-**A million.** Plaintxt is the plain editor people reach for, free, with no account to make.
+**A million.** Plain is the plain editor people reach for, free, with no account to make.
 
-**A billion.** Plaintxt is the default text editor on the Joshua Tree machine.
+**A billion.** Plain is the default text editor on the Joshua Tree machine.
 
-**A trillion.** Plaintxt is the plain text home of the platform, a format every app on it can open.
+**A trillion.** Plain is the plain text home of the platform, a format every app on it can open.
 
 ## Change it
 
 `asc pricing schedule create --app 6809841903 --price 0.99 --base-territory USA --start-date YYYY-MM-DD` if it ever becomes paid, which is not planned. Only with Joshua's yes in chat.
 
-Anyone who got Plaintxt while it was free keeps it free.
+Anyone who got Plain while it was free keeps it free.
 
 *ASC 6809841903. Verified 2026-11-02.*

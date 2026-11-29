@@ -95,7 +95,7 @@ struct CodeEditor: NSViewRepresentable {
         controller.textView = tv
         context.coordinator.restyle(tv)
         context.coordinator.band.wantsLayer = true
-        context.coordinator.band.layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.07).cgColor
+        context.coordinator.band.layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.05).cgColor   // neutral, as on iOS; the system accent could be pink
         tv.addSubview(context.coordinator.band)
         let inv = context.coordinator.invisibles
         inv.textView = tv

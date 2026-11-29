@@ -37,3 +37,18 @@ The system font: `-apple-system, BlinkMacSystemFont, "SF Pro Text", Lato, "Helve
 
 ## Syntax colours
 Keywords `#1660e8`, strings `#34C759`, numbers `#FF9500`, comments `#8E8E93`, links `#007AFF`. Users can override them in `plain.json`.
+
+## Code themes
+Five colour sets for code, picked from Text > Theme (Mac) or View > Theme (iOS): Plain, Graphite, Ocean, Slate,
+Forest. They follow the colour rule above: cool greys and blues, green allowed, never pink, red, purple or teal.
+Plain is the default and matches `Config.defaults`.
+
+## Components
+- **⌘K bar:** a capsule above the text, regular material, hairline separator edge, soft shadow, sparkles in the
+  tint, 560 pt wide at most. It pushes the text down; it never covers the line being edited.
+- **AI sidebar:** the system inspector on the right, 260 to 520 pt. Starts hidden. Before the first message it shows
+  an empty state (sparkles, one title, one sentence).
+- **Welcome:** the Apple Stocks layout. Two-line title, three rows, a one-line privacy note, one Continue button.
+- **Editor details:** the caret's line gets a neutral band (label colour at 5%); invisibles are tertiary label; the
+  page guide is a separator hairline. None of them use the accent.
+- **Empty states** everywhere use the system empty-state view: one glyph, a short title, one sentence.
