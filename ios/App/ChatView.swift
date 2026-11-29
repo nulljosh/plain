@@ -22,15 +22,6 @@ struct ChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            #if os(macOS)
-            Text("Agent")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(8)
-                .background(.bar)
-            #endif
-
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {

@@ -134,6 +134,10 @@ struct EditorView: View {
             Button("Markdown Preview") { previewing.toggle() }.keyboardShortcut("p", modifiers: [.command, .shift])
             Button("Line Numbers") { showLineNumbers.toggle() }.keyboardShortcut("n", modifiers: [.command, .shift])
             Button("Agent") { chatting = true }.keyboardShortcut("k", modifiers: [.command, .shift])
+            Button("Bigger") { fontSize = min(40, fontSize + 1) }.keyboardShortcut("=", modifiers: .command)
+            Button("Smaller") { fontSize = max(9, fontSize - 1) }.keyboardShortcut("-", modifiers: .command)
+            Button("Actual Size") { fontSize = 15 }.keyboardShortcut("0", modifiers: .command)
+            Button("Monospaced") { monospaced.toggle() }.keyboardShortcut("m", modifiers: [.command, .shift])
         }
         .opacity(0)
         .accessibilityHidden(true)
@@ -164,11 +168,12 @@ struct EditorView: View {
         }
     }
 
-    /// ⌃⌘S and ⌘J. Invisible buttons, so the shortcut works without opening a menu and fires once.
+    /// ⌃⌘S, ⌘J and ⌘↩ (complete at the cursor with the local model, code only). Invisible buttons, so the shortcut works without opening a menu and fires once.
     private var panelShortcuts: some View {
         Group {
             Button("Files") { showFiles.toggle() }.keyboardShortcut("s", modifiers: [.control, .command])
             Button("Panel") { showPanel.toggle() }.keyboardShortcut("j", modifiers: .command)
+            Button("Complete") { if type.kind == .code { complete() } }.keyboardShortcut(.return, modifiers: .command)
         }
         .opacity(0)
         .accessibilityHidden(true)
@@ -282,17 +287,10 @@ struct EditorView: View {
         .accessibilityIdentifier("formatMenu")
     }
 
+    /// Find, View, Text Tools. Size and font sit in the View menu on iOS and the Text menu bar menu on the Mac.
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItemGroup {
-            #if os(macOS)
-            if type.kind == .code {
-                Button(action: complete) { Label("Complete", systemImage: completing ? "ellipsis" : "text.append") }
-                    .help("Complete at cursor with the local model (⌘↩)")
-                    .keyboardShortcut(.return, modifiers: .command)
-                    .disabled(completing)
-            }
-            #endif
             #if os(iOS)
             Button { chatting = true } label: { Label("Agent", systemImage: "bubble.left") }
             Button { controller.find() } label: { Label("Find and Replace", systemImage: "magnifyingglass") }
@@ -306,6 +304,10 @@ struct EditorView: View {
                     ForEach([2.0, 4.0, 8.0], id: \.self) { Text("\(Int($0)) Spaces").tag($0) }
                 } label: { Label("Tab Width", systemImage: "arrow.right.to.line.compact") }
                     .pickerStyle(.menu)
+                Divider()
+                Toggle(isOn: $monospaced) { Label("Monospaced", systemImage: "textformat") }
+                Button { fontSize = min(40, fontSize + 1) } label: { Label("Bigger", systemImage: "textformat.size.larger") }
+                Button { fontSize = max(9, fontSize - 1) } label: { Label("Smaller", systemImage: "textformat.size.smaller") }
             } label: { Label("View", systemImage: "sidebar.squares.left") }
             #else
             Button { finding.toggle() } label: { Label("Find and Replace", systemImage: "magnifyingglass") }
@@ -329,23 +331,6 @@ struct EditorView: View {
                 }
             } label: { Label("Text Tools", systemImage: "wand.and.stars") }
                 .help("Sort, de-duplicate, change case, fix whitespace")
-            Toggle(isOn: $monospaced) { Label("Monospaced", systemImage: "textformat") }
-                .help("Monospaced font")
-                .keyboardShortcut("m", modifiers: [.command, .shift])
-            #if os(macOS)
-            Toggle(isOn: $formatOnSave) { Label("Format on Save", systemImage: "sparkles") }
-                .help("Format on save with prettier/black/swiftformat")
-                .keyboardShortcut("s", modifiers: [.command, .shift])
-            #endif
-            Button { fontSize = max(9, fontSize - 1) } label: { Label("Smaller", systemImage: "textformat.size.smaller") }
-                .help("Smaller text")
-                .keyboardShortcut("-", modifiers: .command)
-            Button { fontSize = min(40, fontSize + 1) } label: { Label("Bigger", systemImage: "textformat.size.larger") }
-                .help("Bigger text")
-                .keyboardShortcut("=", modifiers: .command)
-            Button { fontSize = 15 } label: { Label("Actual Size", systemImage: "textformat.size") }
-                .help("Reset text size")
-                .keyboardShortcut("0", modifiers: .command)
         }
     }
 }

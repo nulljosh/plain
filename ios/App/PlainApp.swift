@@ -26,5 +26,28 @@ struct PlainApp: App {
             EditorView(document: file.$document, fileURL: file.fileURL)
         }
         .defaultSize(width: 720, height: 640)
+        #if os(macOS)
+        .commands { TextCommands() }
+        #endif
     }
 }
+
+#if os(macOS)
+/// Text size, font and format-on-save live in the menu bar, so the toolbar keeps three buttons.
+struct TextCommands: Commands {
+    @AppStorage("fontSize") private var fontSize = 15.0
+    @AppStorage("monospaced") private var monospaced = false
+    @AppStorage("formatOnSave") private var formatOnSave = false
+
+    var body: some Commands {
+        CommandMenu("Text") {
+            Button("Bigger") { fontSize = min(40, fontSize + 1) }.keyboardShortcut("=", modifiers: .command)
+            Button("Smaller") { fontSize = max(9, fontSize - 1) }.keyboardShortcut("-", modifiers: .command)
+            Button("Actual Size") { fontSize = 15 }.keyboardShortcut("0", modifiers: .command)
+            Divider()
+            Toggle("Monospaced", isOn: $monospaced).keyboardShortcut("m", modifiers: [.command, .shift])
+            Toggle("Format on Save", isOn: $formatOnSave)
+        }
+    }
+}
+#endif
