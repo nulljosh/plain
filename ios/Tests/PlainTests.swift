@@ -13,6 +13,14 @@ final class StatsTests: XCTestCase {
     func testWhitespace() { XCTAssertEqual(Stats("  two\twords  ").words, 2) }
 }
 
+final class SniffTests: XCTestCase {
+    func testPlain() { XCTAssertEqual(UTType.sniff("Dear Sam,\nSee you soon."), .plainText) }
+    func testEmpty() { XCTAssertEqual(UTType.sniff(""), .plainText) }
+    func testMarkdown() { XCTAssertEqual(UTType.sniff("# Title\n- one\n- two"), .markdown) }
+    func testCode() { XCTAssertEqual(UTType.sniff("import Foundation\nfunc f() {\n    return\n}"), .sourceCode) }
+    func testCapitalisedProseStaysPlain() { XCTAssertEqual(UTType.sniff("Let me know.\nReturn it Friday."), .plainText) }
+}
+
 final class HighlightTests: XCTestCase {
     func runs(_ s: String, _ t: UTType) -> [(String, Color?)] {
         var a = AttributedString(s)

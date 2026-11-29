@@ -21,7 +21,10 @@ jobs:
       - run: brew install xcodegen
       - run: xcodegen generate
         working-directory: ios
-      - run: xcodebuild test -project ios/*.xcodeproj -scheme 'Plain' -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO | tail -40
+      - name: Test on the newest available iPhone simulator
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
+          xcodebuild test -project ios/*.xcodeproj -scheme 'Plain' -destination "id=$id" CODE_SIGNING_ALLOWED=NO | tail -40
       - run: xcodebuild build -project ios/*.xcodeproj -scheme 'Plain' -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO | tail -20
 
   docs:

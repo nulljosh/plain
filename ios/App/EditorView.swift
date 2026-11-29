@@ -65,16 +65,16 @@ struct EditorView: View {
             editorPane
             #if os(macOS)
             if showPanel {
-            Divider()
-            TabView {
-                ChatView(document: $document)
-                    .tabItem { Label("Agent", systemImage: "bubble.left") }
-                OutputPane(document: $document)
-                    .tabItem { Label("Output", systemImage: "square.and.pencil") }
-                TerminalPane()
-                    .tabItem { Label("Terminal", systemImage: "terminal") }
-            }
-            .frame(minHeight: 100, maxHeight: 250)
+                Divider()
+                TabView {
+                    ChatView(document: $document)
+                        .tabItem { Label("Agent", systemImage: "bubble.left") }
+                    OutputPane(document: $document)
+                        .tabItem { Label("Output", systemImage: "square.and.pencil") }
+                    TerminalPane()
+                        .tabItem { Label("Terminal", systemImage: "terminal") }
+                }
+                .frame(minHeight: 100, maxHeight: 250)
             }
             #else
             EmptyView()
@@ -243,7 +243,11 @@ struct EditorView: View {
 
     private func recolor() {
         let h = highlighter
-        text.transform(updating: &selection) { h.apply(&$0) }
+        text.transform(updating: &selection) {
+            // An untitled guess that falls back to plain text drops the colour it had.
+            if untitled && h.type.kind == .text { $0.foregroundColor = nil; $0.font = nil }
+            h.apply(&$0)
+        }
     }
 
     private var footer: some View {
