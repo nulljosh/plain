@@ -233,6 +233,13 @@ final class MarkdownPreviewTests: XCTestCase {
         XCTAssertTrue(FolderSearch.lines(in: "abc", matching: "").isEmpty)
         XCTAssertTrue(FolderSearch.lines(in: "abc", matching: "z").isEmpty)
     }
+    func testFileTree() {
+        let t = FileTree.build(["b.txt", "src/z.swift", "src/a/x.swift", "a.md", "file10.txt", "file2.txt"])
+        XCTAssertEqual(t.map(\.name), ["src", "a.md", "b.txt", "file2.txt", "file10.txt"])   // folders first, Finder order
+        XCTAssertEqual(t[0].children?.map(\.name), ["a", "z.swift"])
+        XCTAssertEqual(t[0].children?[0].children?[0].path, "src/a/x.swift")
+        XCTAssertNil(t[1].children)
+    }
     func testQuickOpenRank() {
         let files = ["README.md", "ios/App/EditorView.swift", "ios/App/Stats.swift", "docs/roadmap.md", "cli/main.swift"]
         XCTAssertEqual(QuickOpen.rank("stats", in: files).first, "ios/App/Stats.swift")       // name prefix

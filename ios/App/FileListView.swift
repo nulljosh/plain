@@ -7,6 +7,26 @@
 import SwiftUI
 import Foundation
 
+/// The Files sidebar as a tree: folders first, then files, each in Finder order.
+struct FileNode: Identifiable, Hashable {
+    let name: String, path: String
+    var children: [FileNode]?   // nil for a file
+    var id: String { path }
+}
+
+enum FileTree {
+    static func build(_ paths: [String], prefix: String = "") -> [FileNode] {
+        var files: [FileNode] = [], dirs: [String: [String]] = [:]
+        for p in paths {
+            if let i = p.firstIndex(of: "/") { dirs[String(p[..<i]), default: []].append(String(p[p.index(after: i)...])) }
+            else { files.append(FileNode(name: p, path: prefix + p, children: nil)) }
+        }
+        let folders = dirs.map { FileNode(name: $0.key, path: prefix + $0.key, children: build($0.value, prefix: prefix + $0.key + "/")) }
+        let finder = { (a: FileNode, b: FileNode) in a.name.localizedStandardCompare(b.name) == .orderedAscending }
+        return folders.sorted(by: finder) + files.sorted(by: finder)
+    }
+}
+
 #if os(macOS)
 extension Notification.Name { static let plainGoToLine = Notification.Name("plainGoToLine") }
 
@@ -87,7 +107,7 @@ struct FileListView: View {
     /// The open file, so the Open panel starts in its folder.
     let near: URL?
     @AppStorage("filesFolder") private var folderPath = ""
-    @State private var files: [String] = []
+    @State private var tree: [FileNode] = []
 
     var body: some View {
         VStack(spacing: 0) {
@@ -111,24 +131,23 @@ struct FileListView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(files, id: \.self) { file in
-                            FileRow(path: file, action: { Workspace.open(file) })
-                        }
+                List(tree, children: \.children) { node in
+                    if node.children == nil {
+                        FileRow(path: node.path, action: { Workspace.open(node.path) })
+                    } else {
+                        Label(node.name, systemImage: "folder").font(.caption).lineLimit(1)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 4)
                 }
+                .listStyle(.sidebar)
             }
         }
-        .frame(minWidth: 120, maxWidth: 240)
+        .frame(minWidth: 140, maxWidth: 280)
         .onAppear(perform: load)
         .onChange(of: folderPath) { load() }
     }
 
     private func load() {
-        files = Workspace.folder.map(Workspace.files(in:)) ?? []
+        tree = FileTree.build(Workspace.folder.map(Workspace.files(in:)) ?? [])
     }
 
     private func pick() {
