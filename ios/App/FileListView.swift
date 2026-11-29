@@ -158,14 +158,20 @@ struct FileListView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List(tree, children: \.children) { node in
-                    if node.children == nil {
-                        FileRow(path: node.path, action: { Workspace.open(node.path) })
-                    } else {
-                        Label(node.name, systemImage: "folder").font(.caption).lineLimit(1)
+                // Not a List: a List takes first responder from the editor, so a new window typed into the
+                // sidebar instead of the text (QA 2026-11-30). OutlineGroup in a ScrollView isn't focusable.
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        OutlineGroup(tree, children: \.children) { node in
+                            if node.children == nil {
+                                FileRow(path: node.path, action: { Workspace.open(node.path) })
+                            } else {
+                                Label(node.name, systemImage: "folder").font(.caption).lineLimit(1).padding(4)
+                            }
+                        }
                     }
+                    .padding(.horizontal, 6).padding(.vertical, 4)
                 }
-                .listStyle(.sidebar)
             }
         }
         .frame(minWidth: 140, maxWidth: 280)
