@@ -2,11 +2,12 @@ name: Tests
 on:
   push:
     branches: [main]
+    paths-ignore: ['landing/**', 'screenshots/**', 'docs/**', '*.md', 'LICENSE', 'NOTICE']
   pull_request:
     branches: [main]
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # main runs queue, so every push to main gets a result
 
 jobs:
   test:
