@@ -1,6 +1,10 @@
 # Plain roadmap
 
 ## Next
+- [ ] QA the real app: nobody has launched it since the 2026-11-29 Mac fixes (#21 #22 #23 #25). Dad's Mac is macOS 13 and can't run it; use Joshua's Mac or a cloud QA workflow (ad-hoc signed so the sandbox applies).
+- [ ] Refresh README screenshots from that QA run.
+- [ ] Landing footer animation: more variance and detail.
+- [ ] TUI (only a CLI exists: `plain <file>`, `plain stat`).
 - [ ] Ship 1.1.1 (graphite icon, blue caret) for iOS and Mac. Needs Xcode 26, so archive and upload from Joshua's Mac; Dad's Mac has Xcode 15.2. One submission a week: 1.1.0 went live 2026-11-29.
 - [ ] Cmd-P quick open by filename; windowed large-file mode.
 
