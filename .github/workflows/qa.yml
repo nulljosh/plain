@@ -94,14 +94,14 @@ jobs:
         if: always()
         with: { name: plain-app, path: Plain.zip, if-no-files-found: error }
 
-  # 3.0 runs on macOS 14: launch the same build on the oldest Macs GitHub has and make sure it stays up.
+  # 3.0 builds for macOS 14: launch the same build on the oldest Mac GitHub has and make sure it stays up.
   older-macos:
     needs: mac
     if: always()
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, macos-15]
+        os: [macos-15]   # GitHub retired its macOS 14 runners (2026-11); 14 is the build floor, 15 the oldest we can launch on
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:

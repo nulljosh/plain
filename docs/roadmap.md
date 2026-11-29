@@ -4,17 +4,15 @@ Native, no web view, opens instantly, plain files on disk, your model or none. E
 minor release: built on Mac and iOS where it applies, tested, QA'd in the cloud (GitHub Actions), tagged and pushed.
 
 ## Now
-- [ ] **3.0.0: runs on macOS 14 and iOS 17** (was 26). Builds clean at the new floor; Apple Intelligence is weak-linked
-  and simply unavailable before 26. Ship once the cloud job has launched it on macOS 14 and 15.
 - [ ] **App Review** for the newest build, iOS and Mac (#32). Held by the one-submission-a-week gate; 2.0.0 drafts exist
   on App Store Connect with working support, marketing and privacy URLs. Upload the newest build first.
 
 ## 3.x: the editor, finished
 | Version | What ships | Size | Issue |
 |---|---|---|---|
-| 3.1 | Current line highlight on the Mac, and its number set bold in the gutter (iOS has the band already) | S | |
-| 3.2 | Show invisibles (tabs, spaces, line ends) and a page guide at a column set in plain.json | S | |
-| 3.3 | Big files keep their colour: colour only the visible range above 300 KB, recolour on scroll | M | #33 |
+| 3.1 | Current line highlight on the Mac, and its number set bold in the gutter (iOS has the band already) | S | Done |
+| 3.2 | Show invisibles (tabs, spaces, line ends) and a page guide at a column set in plain.json | S | Done |
+| 3.3 | Big files keep their colour: colour only the visible range above 300 KB, recolour on scroll | M | Done (#33) |
 | 3.4 | Replace in Folder: preview every change, then apply as one undoable step per file | M | |
 | 3.5 | Go to Definition (⌘-click) from a symbol index of the open folder, no language server | M | |
 | 3.6 | Git status in the Files tree (changed, new) read from the folder's own .git | M | |
@@ -67,6 +65,8 @@ iPad tabs (3.9).
 - Plain in the browser: deferred. The landing demo covers it.
 
 ## Done
+- 3.0 to 3.3 (2026-11-29): builds for macOS 14 and iOS 17 (launch-tested on macOS 15 in the cloud; GitHub has no
+  macOS 14 runner left); current line highlight; invisibles and a page guide; big files keep their colour.
 - 2.5 to 2.9 (2026-11-29/30): the app is called Plain; Apache 2.0 and a privacy policy; regex in Find in Folder
   (2.6); themes (2.7); auto-closing brackets and quotes (2.8); the Mac editor is a wrapped NSTextView (2.9), which
   fixed typing in new windows and unlocked the lower OS floor. CI gives every push its own run; QA checks typing,

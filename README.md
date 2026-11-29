@@ -1,6 +1,6 @@
 <img src="brand/icon.svg" width="80">
 
-![version](https://img.shields.io/badge/version-v2.5.0-blue) ![license](https://img.shields.io/badge/license-Apache%202.0-blue)
+![version](https://img.shields.io/badge/version-v3.3.0-blue) ![license](https://img.shields.io/badge/license-Apache%202.0-blue)
 
 A plain text editor for Mac, iPhone and iPad, with the AI you pick. Native, no web view.
 
@@ -14,7 +14,8 @@ A plain text editor for Mac, iPhone and iPad, with the AI you pick. Native, no w
 - **AI you pick:** Claude, Ollama, Apple Intelligence or any OpenAI-style server (Samantha, LM Studio). ⌘K rewrites the line or selection in place, ⇧⌘K opens a sidebar for the whole file, ⌘↩ writes at the cursor. Keys stay in the Keychain.
 - **A folder, not just a file** (Mac): ⌃⌘O opens a folder tree, ⌘P quick open, ⇧⌘F find in folder, recent folders. The folder comes back after a relaunch.
 - Line numbers, Ln/Col, outline, Go to Line, Markdown preview, and a key row with undo on iPhone.
-- Stays quick on big files. Settings live in `plain.json`.
+- Big files keep their colour and stay quick. Five themes, auto-closing brackets, invisibles and a page guide. Settings live in `plain.json`.
+- Runs on macOS 14 and iOS 17 or later.
 
 ## CLI
 

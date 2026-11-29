@@ -11,7 +11,7 @@ settings:
     SWIFT_VERSION: "5.9"
     # Apple Intelligence (FoundationModels) exists only on iOS/macOS 26; weak-link it so older systems still launch.
     OTHER_LDFLAGS: ["$(inherited)", "-weak_framework", "FoundationModels"]
-    MARKETING_VERSION: "2.9.0"
+    MARKETING_VERSION: "3.3.0"
     CURRENT_PROJECT_VERSION: "202611291140"
 
 targets:
