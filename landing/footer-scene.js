@@ -31,7 +31,9 @@ float hatch(vec2 px, float a, float s, float t) {
   return 1.0 - smoothstep(t - 0.12, t + 0.12, d);
 }
 
-// A page of text set in ink. The top line types itself and the cursor blinks.
+// A page of code set in ink. Lines type one after another and the page scrolls down a line each time one
+// finishes, so the plate never repeats the same picture. Lines vary in indent and length, blank lines break
+// paragraphs, a few words are set darker like keywords, and a gutter carries a tick per line like line numbers.
 float scene(vec2 uv, out float kind) {
   float ar = res.x / res.y, x = uv.x * ar;
   kind = 0.0;
@@ -40,15 +42,21 @@ float scene(vec2 uv, out float kind) {
   if (abs(x - (left - 0.18)) < 0.005 && uv.y < 0.9) { kind = 2.0; return 0.55; }
   if (fy < 0.025) { kind = 2.0; return 0.18; }
   if (row > top) return 0.0;
-  float len = 1.2 + hash(row * 7.3 + 1.0) * (ar - 2.6);
-  float typed = mod(time * 0.8, ar - 1.8);
-  if (row == top) len = typed;
-  if (fy > 0.34 && fy < 0.64 && x > left && x < left + len) {
-    float w = floor((x - left) * 2.6 + hash(row) * 3.0);
-    if (fract((x - left) * 2.6 + hash(row) * 3.0) > 0.86 && hash(w * 3.1 + row * 11.0) > 0.35) return 0.0;
-    kind = 1.0; return 0.72;
+  float t = time * 0.42, n = floor(t), typing = fract(t);
+  float id = row + n;                                     // which line of the "file" this row shows now
+  float blank = step(hash(id * 5.7 + 2.0), 0.14);         // about one line in seven is empty
+  float indent = floor(hash(id * 3.7) * 3.0) * 0.28;
+  float full = blank > 0.5 ? 0.0 : 0.9 + hash(id * 7.3 + 1.0) * (ar - 2.9 - indent);
+  float len = row == top ? full * smoothstep(0.0, 0.85, typing) : full;
+  float x0 = left + indent;
+  // gutter tick, a short dash whose width wobbles like 1, 2 or 3 digits
+  if (full > 0.0 && fy > 0.42 && fy < 0.56 && x > left - 0.56 && x < left - 0.56 + 0.06 + floor(hash(id) * 3.0) * 0.05) { kind = 2.0; return 0.32; }
+  if (fy > 0.34 && fy < 0.64 && x > x0 && x < x0 + len) {
+    float u = (x - x0) * 2.6 + hash(id) * 3.0, w = floor(u);
+    if (fract(u) > 0.86 && hash(w * 3.1 + id * 11.0) > 0.35) return 0.0;
+    kind = 1.0; return hash(w * 5.1 + id) > 0.78 ? 0.92 : 0.66;
   }
-  if (row == top && abs(x - (left + len + 0.05)) < 0.012 && fy > 0.22 && fy < 0.78 && fract(time * 1.1) < 0.55) { kind = 2.0; return 0.98; }
+  if (row == top && abs(x - (x0 + len + 0.05)) < 0.012 && fy > 0.22 && fy < 0.78 && fract(time * 1.1) < 0.55) { kind = 2.0; return 0.98; }
   return 0.0;
 }
 
