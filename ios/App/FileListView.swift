@@ -51,10 +51,36 @@ enum Workspace {
         if stale { remember(url) }
     }()
 
+    /// Saves the folder's bookmark and puts it first in File > Open Recent Folder (five kept).
     private static func remember(_ url: URL) {
-        if let data = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil) {
-            UserDefaults.standard.set(data, forKey: "filesBookmark")
+        let d = UserDefaults.standard
+        guard let data = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil) else { return }
+        d.set(data, forKey: "filesBookmark")
+        let paths = Array(([url.path] + recentFolders.filter { $0 != url.path }).prefix(5))
+        var marks = (d.dictionary(forKey: "recentBookmarks") as? [String: Data] ?? [:]).filter { paths.contains($0.key) }
+        marks[url.path] = data
+        d.set(marks, forKey: "recentBookmarks")
+        d.set(paths.joined(separator: "\n"), forKey: "recentFolders")
+    }
+
+    /// Recently picked folders, newest first.
+    static var recentFolders: [String] {
+        (UserDefaults.standard.string(forKey: "recentFolders") ?? "").split(separator: "\n").map(String.init)
+    }
+
+    /// Makes a recent folder the Files folder again through its bookmark. Drops it if it is gone.
+    static func reopen(_ path: String) {
+        let d = UserDefaults.standard
+        var stale = false
+        guard let data = (d.dictionary(forKey: "recentBookmarks") as? [String: Data])?[path],
+              let url = try? URL(resolvingBookmarkData: data, options: .withSecurityScope, bookmarkDataIsStale: &stale),
+              url.startAccessingSecurityScopedResource() else {
+            d.set(recentFolders.filter { $0 != path }.joined(separator: "\n"), forKey: "recentFolders")
+            return
         }
+        remember(url)
+        d.set(url.path, forKey: "filesFolder")
+        d.set(true, forKey: "showFiles")
     }
 
     /// Every file under `root`, relative paths, sorted. Skips hidden files, packages and build output.

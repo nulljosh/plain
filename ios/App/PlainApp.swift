@@ -38,11 +38,19 @@ struct TextCommands: Commands {
     @AppStorage("fontSize") private var fontSize = 15.0
     @AppStorage("monospaced") private var monospaced = false
     @AppStorage("formatOnSave") private var formatOnSave = false
+    @AppStorage("recentFolders") private var recentFolders = ""   // newline-separated, newest first; Workspace writes it
+    private var recent: [String] { recentFolders.split(separator: "\n").map(String.init) }
 
     var body: some Commands {
         CommandGroup(after: .newItem) {
             Button("Open Folder…") { Workspace.pick(near: NSDocumentController.shared.currentDocument?.fileURL) }
                 .keyboardShortcut("o", modifiers: [.control, .command])
+            Menu("Open Recent Folder") {
+                ForEach(recent, id: \.self) { path in
+                    Button((path as NSString).lastPathComponent) { Workspace.reopen(path) }
+                }
+            }
+            .disabled(recent.isEmpty)
         }
         CommandMenu("Text") {
             Button("Bigger") { fontSize = min(40, fontSize + 1) }.keyboardShortcut("=", modifiers: .command)
