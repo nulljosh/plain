@@ -1,0 +1,44 @@
+name: QA
+# Runs the real Mac app on a cloud Mac, ad-hoc signed with its entitlements so the sandbox applies like the App Store
+# build (issue 22 only shows sandboxed). System Events drives each step; every step is screenshotted to qa-shots.
+on:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      - run: brew install xcodegen && cd ios && xcodegen generate
+      - name: Build, sandboxed and ad-hoc signed
+        run: |
+          xcodebuild build -project ios/Plain.xcodeproj -scheme Plain -destination 'platform=macOS' -derivedDataPath dd \
+            CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- PROVISIONING_PROFILE_SPECIFIER= | tail -5
+          codesign -d --entitlements - dd/Build/Products/Debug/Plain.app 2>&1 | grep -E 'sandbox|user-selected' || true
+      - name: Drive the app
+        run: |
+          set +e
+          mkdir -p shots; APP="$PWD/dd/Build/Products/Debug/Plain.app"
+          shot() { sleep "${2:-2}"; screencapture -x "shots/$1.png"; echo "shot $1"; }
+          key() { osascript -e "tell application \"System Events\" to $1"; }
+          cp ios/App/Stats.swift /tmp/Stats.swift
+          open -a "$APP" /tmp/Stats.swift; sleep 8; osascript -e "tell application \"$APP\" to activate"
+          shot 1-open-panels-hidden 3
+          key 'keystroke "j" using command down'; shot 2-cmd-j-panel
+          key 'keystroke "s" using {control down, command down}'; shot 3-ctrl-cmd-s-files
+          key 'keystroke "hello"'; key 'key code 36'; shot 4-agent-return
+          key 'keystroke "n" using command down'; sleep 2
+          key 'keystroke "# Notes"'; key 'key code 36'; key 'keystroke "- one **bold** item"'
+          shot 5-untitled-markdown-coloured
+          key 'keystroke "s" using command down'; shot 6-cmd-s-save-panel 3
+          key 'keystroke "qa-note"'; key 'key code 36'; sleep 3
+          find ~ -maxdepth 6 -name 'qa-note*' 2>/dev/null | head -3 | tee shots/saved.txt
+          shot 7-after-save
+          exit 0
+      - uses: actions/upload-artifact@v4
+        with: { name: qa-shots, path: shots }
