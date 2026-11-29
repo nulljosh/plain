@@ -16,8 +16,8 @@ From the App Store screens of Runestone, Textastic, Drafts, iA Writer, Bear, Kod
 |---|---|---|---|
 | AI sheet: empty state, title "AI", tidy toggle row | Drafts, Bear (every pane has an empty state) | S | Done 2.2.0 |
 | Caret position (Ln, Col) in the footer | Runestone, Textastic, CotEditor | S | Done 2.2.0 |
-| Undo and redo in the iOS key row | Runestone, Drafts, Textastic | S | |
-| Line numbers on by default for code | Runestone, Textastic, Kodex | S | |
+| Undo and redo in the iOS key row | Runestone, Drafts, Textastic | S | Done 2.4.0 |
+| Line numbers on by default for code | Runestone, Textastic, Kodex | S | Done 2.4.0 |
 | Auto-close brackets and quotes | Runestone, Textastic, Kodex | M | |
 | Highlight the current line on the Mac | Runestone, CotEditor, BBEdit | S | |
 | Themes: a few named colour sets, light and dark | Textastic, Drafts, Runestone, iA Writer | M | |
@@ -50,6 +50,7 @@ Where Plain goes after 2.x. The rules hold at every step: native, no web view, o
 - Plain still opens in under a second, and a file it saves is still just text.
 
 ## Done
+- 2026-11-29: 2.3.0 and 2.4.0. ⌘K edits the selection or the caret's line in place from a bar above the text (one undoable replace, skipped if the file changed meanwhile); on iOS it's in the AI menu. First-launch welcome screen (Stocks style) on Mac and iOS. AI sidebar and Output/Terminal start hidden in every window. Find in Folder and Quick Open take focus on open (QA found Find in Folder dropping keystrokes). Undo and redo lead the iOS key row; line numbers on by default.
 - 2026-11-29: 2.1.0. AI in the toolbar with your choice of model: Apple Intelligence, Ollama, Claude (your key, `claude-opus-5-5` default, server-side fallback on) or any OpenAI-compatible server such as Samantha (Turing) or LM Studio. Write into document puts replies at the cursor, code only; ⌘↩ writes at the cursor with any provider. On the Mac the AI lives in a right sidebar (⇧⌘K), Output and Terminal stay below (⌘J). Keys in the Keychain. Privacy policy and landing updated. QA'd live: Samantha wrote fib.py inside Plain.
 - 2026-11-29: 2.0.0. The Agent works on your text: it reads the selection (or the file), and each reply has Insert at Cursor, which replaces the selection as one undoable edit (Mac and iOS). README features cover the 1.2 to 2.0 work.
 - 2026-11-29: 1.9.0. File > Open Recent Folder keeps the last five folders as bookmarks; one that has gone is dropped from the list.

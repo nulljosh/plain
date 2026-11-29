@@ -24,6 +24,9 @@ Plain is a native text editor for Mac, iPhone and iPad, plus a command line tool
 | `OutputPane.swift` | Mac panel: output for the open file. |
 | `TerminalPane.swift` | Mac panel: a shell. |
 | `OutlineSheet.swift` | The outline list; tap a heading or symbol to jump. |
+| `EditorFooter.swift` | Footer: notices, encoding, Ln/Col, counts. |
+| `InlineAI.swift` | ⌘K: rewrite the selection or line in place. |
+| `WelcomeView.swift` | First-launch welcome, Mac and iOS. |
 | `LLM.swift` | AI providers (Apple, Ollama, Claude, OpenAI-compatible), Keychain keys, code-only inserts. |
 | `LLMSettingsView.swift` | AI Settings: provider, model, base URL, key. |
 | `QuickOpen.swift` | ⌘P: rank and open files from the Files folder. |

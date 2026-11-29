@@ -123,6 +123,13 @@ final class CompleteTests: XCTestCase {
         do { _ = try await Complete.fill(prefix: "x", suffix: ""); XCTFail("should throw") }
         catch { XCTAssertEqual(error.localizedDescription, CompleteError.offline.localizedDescription) }
     }
+    func testInlineEdit() {
+        XCTAssertEqual(InlineEdit.fit("let a = 2\n", to: "let a = 1"), "let a = 2")      // a line stays one line
+        XCTAssertEqual(InlineEdit.fit("x\ny\n", to: "a\nb\n"), "x\ny\n")                 // a block keeps its newline
+        XCTAssertEqual(InlineEdit.label("", line: 12), "line 12")
+        XCTAssertEqual(InlineEdit.label("a\nb\nc", line: 1), "selection, 3 lines")
+        XCTAssertEqual(InlineEdit.label("word", line: 1), "selection")
+    }
     func testCaret() {
         let t = "ab\ncd\r\nüe"
         XCTAssertEqual(Caret.label(t, upTo: t.startIndex), "Ln 1, Col 1")

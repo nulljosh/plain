@@ -6,17 +6,20 @@ struct EditorView: View {
     @AppStorage("monospaced") private var monospaced = false
     @AppStorage("fontSize") private var fontSize = 15.0
     @AppStorage("formatOnSave") private var formatOnSave = false
-    @State private var text = AttributedString()
-    @State private var selection = AttributedTextSelection()
+    @State var text = AttributedString()
+    @State var selection = AttributedTextSelection()
     @State private var completing = false
-    @State private var notice: String?
+    @State var notice: String?
+    @State var inlineTarget: InlineTarget?   // ⌘K bar (InlineAI.swift)
+    @State var inlinePrompt = ""
+    @State var inlineWorking = false
     @State private var recolorTask: Task<Void, Never>?
     @State private var finding = false
     @State private var previewing = false
     @State private var outlining = false
     @State private var goingToLine = false
     @State private var lineInput = ""
-    @AppStorage("showLineNumbers") private var showLineNumbers = false
+    @AppStorage("showLineNumbers") private var showLineNumbers = true   // on, like Runestone and Textastic
     /// Never saved yet: colour follows what the text looks like (issue 23).
     private let untitled: Bool
     /// Where the file lives; the Files sidebar opens its folder picker there.
@@ -24,20 +27,21 @@ struct EditorView: View {
     #if os(macOS)
     // Files sidebar and the Agent/Output/Terminal panel start hidden (issue 25): ⌃⌘S and ⌘J.
     @AppStorage("showFiles") private var showFiles = false
-    @AppStorage("showPanel") private var showPanel = false
-    @AppStorage("showAgent") private var showAgent = false
+    // Both start hidden in every window; ⌘J and ⇧⌘K open them.
+    @State private var showPanel = false
+    @State private var showAgent = false
     @State private var quickOpening = false
     @State private var searchingFolder = false
     #endif
     #if os(iOS)
     @AppStorage("tabWidth") private var tabWidth = 4.0
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @StateObject private var controller = EditorController()
+    @StateObject var controller = EditorController()
     @State private var chatting = false
     #endif
 
     /// The type colour and tools go by: the file's own, or a guess while it is untitled plain text.
-    private var type: UTType { untitled && document.type.kind == .text ? .sniff(document.text) : document.type }
+    var type: UTType { untitled && document.type.kind == .text ? .sniff(document.text) : document.type }
     private var highlighter: Highlighter { Highlighter(type: type, size: fontSize, monospaced: monospaced) }
 
     // Colour once, before the editor ever sees the string: no programmatic edit on open, so no
@@ -102,6 +106,7 @@ struct EditorView: View {
     #if os(iOS)
     private var editorPane: some View {
         VStack(spacing: 0) {
+            inlineBar
             Group {
                 if previewing && sizeClass == .regular {
                     HStack(spacing: 0) { codeEditor; Divider(); preview }
@@ -149,6 +154,7 @@ struct EditorView: View {
             Button("Markdown Preview") { previewing.toggle() }.keyboardShortcut("p", modifiers: [.command, .shift])
             Button("Line Numbers") { showLineNumbers.toggle() }.keyboardShortcut("n", modifiers: [.command, .shift])
             Button("Agent") { chatting = true }.keyboardShortcut("k", modifiers: [.command, .shift])
+            Button("Edit with AI") { startInline() }.keyboardShortcut("k", modifiers: .command)
             Button("Bigger") { fontSize = min(40, fontSize + 1) }.keyboardShortcut("=", modifiers: .command)
             Button("Smaller") { fontSize = max(9, fontSize - 1) }.keyboardShortcut("-", modifiers: .command)
             Button("Actual Size") { fontSize = 15 }.keyboardShortcut("0", modifiers: .command)
@@ -166,6 +172,7 @@ struct EditorView: View {
     #else
     private var editorPane: some View {
         VStack(spacing: 0) {
+            inlineBar
             Group {
                 if previewing { HSplitView { macEditor; preview } } else { macEditor }
             }
@@ -192,6 +199,7 @@ struct EditorView: View {
             Button("Complete") { complete() }.keyboardShortcut(.return, modifiers: .command)
             Button("Quick Open") { quickOpening = true }.keyboardShortcut("p", modifiers: .command)
             Button("Find in Folder") { searchingFolder = true }.keyboardShortcut("f", modifiers: [.command, .shift])
+            Button("Edit with AI") { startInline() }.keyboardShortcut("k", modifiers: .command)
         }
         .opacity(0)
         .accessibilityHidden(true)
@@ -288,7 +296,7 @@ struct EditorView: View {
         recolor()
     }
 
-    private func clearNotice() {
+    func clearNotice() {
         Task { try? await Task.sleep(for: .seconds(3)); notice = nil }
     }
 
@@ -307,53 +315,15 @@ struct EditorView: View {
         }
     }
 
-    private var caretLabel: String {
-        #if os(iOS)
-        controller.caret
-        #else
-        guard case .insertionPoint(let i) = selection.indices(in: text) else { return "" }
-        let s = document.text, n = text.characters.distance(from: text.startIndex, to: i)
-        return Caret.label(s, upTo: s.index(s.startIndex, offsetBy: min(n, s.count)))
-        #endif
-    }
-
-    private var footer: some View {
-        HStack {
-            if let notice { Text(notice).foregroundStyle(.red).lineLimit(1) }
-            else if type.kind != .text && document.text.utf8.count > Highlighter.limit { Text("Large file: no colour").foregroundStyle(.secondary) }
-            Spacer()
-            formatMenu
-            Text(caretLabel).monospacedDigit().foregroundStyle(.secondary)
-            Text(Stats(document.text).summary).monospacedDigit().foregroundStyle(.secondary)
-        }
-            .font(.footnote)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 6)
-            .background(.bar)
-    }
-
-    /// What the file is on disk, and the place to change it.
-    private var formatMenu: some View {
-        Menu("\(document.encoding.rawValue) · \(document.lineEnding.title)") {
-            Picker("Encoding", selection: $document.encoding) {
-                ForEach(TextEncoding.allCases) { Text($0.rawValue).tag($0).disabled(!document.text.canBeConverted(to: $0.encoding)) }
-            }
-            .pickerStyle(.inline)
-            Picker("Line Endings", selection: $document.lineEnding) {
-                ForEach(LineEnding.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.inline)
-        }
-        .fixedSize()
-        .accessibilityIdentifier("formatMenu")
-    }
-
     /// AI, Find, View, Text Tools. Size and font sit in the View menu on iOS and the Text menu bar menu on the Mac.
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItemGroup {
             #if os(iOS)
-            Button { chatting = true } label: { Label("AI", systemImage: "sparkles") }
+            Menu {
+                Button { startInline() } label: { Label("Edit Line or Selection  ⌘K", systemImage: "text.cursor") }
+                Button { chatting = true } label: { Label("Ask About File  ⇧⌘K", systemImage: "bubble.left") }
+            } label: { Label("AI", systemImage: "sparkles") }
             Button { controller.find() } label: { Label("Find and Replace", systemImage: "magnifyingglass") }
                 .disabled(previewing)
             Menu {
@@ -372,7 +342,7 @@ struct EditorView: View {
             } label: { Label("View", systemImage: "sidebar.squares.left") }
             #else
             Button { showAgent.toggle() } label: { Label("AI", systemImage: "sparkles") }
-                .help("Ask or write with AI (⇧⌘K); ⌘↩ writes at the cursor")
+                .help("AI sidebar (⇧⌘K). ⌘K edits the line or selection; ⌘↩ writes at the cursor")
             Button { finding.toggle() } label: { Label("Find and Replace", systemImage: "magnifyingglass") }
                 .help("Find and replace")
             Menu {
@@ -386,6 +356,7 @@ struct EditorView: View {
                 Button { quickOpening = true } label: { Label("Quick Open  ⌘P", systemImage: "magnifyingglass.circle") }
                 Button { searchingFolder = true } label: { Label("Find in Folder  ⇧⌘F", systemImage: "doc.text.magnifyingglass") }
                 Toggle(isOn: $showFiles) { Label("Files  ⌃⌘S", systemImage: "sidebar.left") }
+                Button { startInline() } label: { Label("Edit with AI  ⌘K", systemImage: "text.cursor") }
                 Toggle(isOn: $showAgent) { Label("AI  ⇧⌘K", systemImage: "sidebar.right") }
                 Toggle(isOn: $showPanel) { Label("Output, Terminal  ⌘J", systemImage: "rectangle.bottomthird.inset.filled") }
             } label: { Label("View", systemImage: "sidebar.squares.left") }

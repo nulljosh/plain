@@ -22,6 +22,28 @@ final class EditorController: ObservableObject {
         return tv.text(in: r)
     }
 
+    /// ⌘K's target: the selection, or the caret's line without its newline.
+    func inlineTarget() -> InlineTarget? {
+        guard let tv = textView else { return nil }
+        let t = tv.text ?? "", ns = t as NSString
+        var r = tv.selectedRange
+        let isLine = r.length == 0
+        if isLine {
+            r = ns.lineRange(for: NSRange(location: r.location, length: 0))
+            while r.length > 0, ns.substring(with: NSRange(location: r.location + r.length - 1, length: 1)).first?.isNewline == true { r.length -= 1 }
+        }
+        let body = ns.substring(with: r), line = ns.substring(to: r.location).filter(\.isNewline).count + 1
+        return InlineTarget(label: InlineEdit.label(isLine ? "" : body, line: line), text: body, snapshot: t, range: r)
+    }
+
+    /// Replaces `r` with `s` as one undoable edit, only if the text is still `before`.
+    func replace(_ r: NSRange, with s: String, ifText before: String) -> Bool {
+        guard let tv = textView, tv.text == before else { return false }
+        tv.selectedRange = r
+        tv.insertText(s)
+        return true
+    }
+
     /// Types `s` at the caret, replacing any selection, as one undoable edit (Agent's Insert).
     func insert(_ s: String) { textView?.insertText(s) }
 
@@ -163,7 +185,8 @@ final class KeyRow: UIInputView {
         scroll.showsHorizontalScrollIndicator = false
         scroll.translatesAutoresizingMaskIntoConstraints = false
         addSubview(scroll)
-        let row = UIStackView(arrangedSubviews: Self.keys.map(button))
+        let row = UIStackView(arrangedSubviews: [icon("arrow.uturn.backward", "Undo") { $0.undoManager?.undo() },
+                                                 icon("arrow.uturn.forward", "Redo") { $0.undoManager?.redo() }] + Self.keys.map(button))
         row.spacing = 6
         row.translatesAutoresizingMaskIntoConstraints = false
         scroll.addSubview(row)
@@ -177,6 +200,16 @@ final class KeyRow: UIInputView {
         ])
     }
     required init?(coder: NSCoder) { fatalError() }
+
+    /// Undo and redo lead the row, as in Runestone and Drafts: the keyboard has no undo key.
+    private func icon(_ symbol: String, _ label: String, _ act: @escaping (UITextView) -> Void) -> UIButton {
+        var c = UIButton.Configuration.gray()
+        c.image = UIImage(systemName: symbol)
+        c.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12)
+        let b = UIButton(configuration: c, primaryAction: UIAction { [weak self] _ in if let tv = self?.textView { act(tv) } })
+        b.accessibilityLabel = label
+        return b
+    }
 
     private func button(_ key: String) -> UIButton {
         var c = UIButton.Configuration.gray()

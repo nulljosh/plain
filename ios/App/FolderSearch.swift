@@ -44,6 +44,7 @@ struct FolderSearchSheet: View {
     @AppStorage("filesFolder") private var folderPath = ""
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    @FocusState private var focused: Bool
     @State private var hits: [FolderSearch.Hit] = []
     @State private var searching = false
     @State private var searched = ""
@@ -52,6 +53,7 @@ struct FolderSearchSheet: View {
         VStack(spacing: 0) {
             HStack {
                 TextField("Find in folder", text: $query)
+                    .focused($focused)
                     .textFieldStyle(.plain)
                     .font(.title3)
                     .onSubmit(run)
@@ -86,6 +88,7 @@ struct FolderSearchSheet: View {
         }
         .frame(width: 620, height: 420)
         .onExitCommand { dismiss() }
+        .onAppear { focused = true }   // type straight away (QA 2026-11-29: Find in Folder dropped keystrokes)
     }
 
     private func run() {

@@ -32,6 +32,7 @@ struct QuickOpenSheet: View {
     @AppStorage("filesFolder") private var folderPath = ""
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    @FocusState private var focused: Bool
     @State private var files: [String] = []
 
     private var hits: [String] { QuickOpen.rank(query, in: files) }
@@ -39,6 +40,7 @@ struct QuickOpenSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             TextField("Open file by name", text: $query)
+                .focused($focused)
                 .textFieldStyle(.plain)
                 .font(.title3)
                 .padding(12)
@@ -71,6 +73,7 @@ struct QuickOpenSheet: View {
         .onAppear(perform: load)
         .onChange(of: folderPath) { load() }
         .onExitCommand { dismiss() }
+        .onAppear { focused = true }   // type straight away (QA 2026-11-29: Find in Folder dropped keystrokes)
     }
 
     private func load() { files = Workspace.folder.map(Workspace.files(in:)) ?? [] }

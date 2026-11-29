@@ -51,7 +51,7 @@ jobs:
           ax() { osascript /tmp/ax.applescript "$@"; }
           cp ios/App/Stats.swift /tmp/Stats.swift
           mkdir -p /tmp/qa/docs && cp README.md /tmp/qa/ && cp ios/App/Stats.swift /tmp/qa/ && cp docs/roadmap.md /tmp/qa/docs/
-          open -a "$APP" /tmp/Stats.swift; sleep 8; osascript -e "tell application \"$APP\" to activate"
+          open -a "$APP" /tmp/Stats.swift --args -hasSeenWelcome YES; sleep 8; osascript -e "tell application \"$APP\" to activate"
           shot 1-open-panels-hidden 3
           key 'keystroke "j" using command down'; shot 2-cmd-j-panel
           key 'keystroke "s" using {control down, command down}'; shot 3-files-no-folder
@@ -63,7 +63,7 @@ jobs:
           osascript -e 'tell application "System Events" to tell process "Plain" to set frontmost to true'
           key 'keystroke "q" using command down'; sleep 3; key 'key code 36'; sleep 2   # Return = Save if asked
           pkill -x Plain; sleep 1
-          open -a "$APP" /tmp/qa/Stats.swift; sleep 8; osascript -e "tell application \"$APP\" to activate"
+          open -a "$APP" /tmp/qa/Stats.swift --args -hasSeenWelcome YES; sleep 8; osascript -e "tell application \"$APP\" to activate"
           shot 3d-files-after-relaunch 3
           key 'keystroke "p" using command down'; key 'keystroke "road"'; shot 3e-quick-open 2; key 'key code 53'
           ax field; key 'keystroke "hello"'; key 'key code 36'; shot 4-agent-return 5

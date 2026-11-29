@@ -2,8 +2,10 @@ import SwiftUI
 
 #if os(macOS)
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    // Empty launch opens the settings file instead of Untitled.
+    func applicationDidFinishLaunching(_ notification: Notification) { Welcome.showIfNeeded() }
+    // Empty launch opens the settings file instead of Untitled (after the first-launch welcome, which offers Open).
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
+        guard Welcome.seen else { return false }
         NSDocumentController.shared.openDocument(withContentsOf: Config.url, display: true) { _, _, _ in }
         return false
     }
@@ -18,7 +20,14 @@ struct PlainApp: App {
     #if os(macOS)
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     #endif
-    init() { Config.load() }
+    init() {
+        Config.load()
+        #if os(iOS)
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { Welcome.presentIfNeeded() }
+        }
+        #endif
+    }
 
     var body: some Scene {
         // DocumentGroup: File menu, Open Recent, tabs, autosave, undo. No code for any of it.
