@@ -1,6 +1,6 @@
 # Plain
 
-Repo at 3.3.0 on main. Store 1.1.0 is live on iOS and Mac (ASC 6809841903, store name Plaintxt); 3.3.0 is staged on ASC (build attached, notes set) and waits for the one-a-week submission gate. Plain text editor. SwiftUI `DocumentGroup` with a wrapped text view on each platform (`UITextView` in CodeEditor.swift, `NSTextView` in MacCodeEditor.swift), one xcodegen target for iOS and macOS, plus a CLI. No web build. Syntax highlighting (regex + tree-sitter ready), on-save formatting (prettier/black/swiftformat).
+Repo at 3.3.0 on main. Store 1.1.0 is live on iOS and Mac (ASC 6809841903, store name Plaintxt); 3.3.0 is in review on iOS and Mac (submitted 2026-12-01 on Joshua's yes, past the weekly gate). Plain text editor. SwiftUI `DocumentGroup` with a wrapped text view on each platform (`UITextView` in CodeEditor.swift, `NSTextView` in MacCodeEditor.swift), one xcodegen target for iOS and macOS, plus a CLI. No web build. Syntax highlighting (regex + tree-sitter ready), on-save formatting (prettier/black/swiftformat).
 
 ## Files
 
