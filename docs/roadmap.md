@@ -4,8 +4,7 @@ Native, no web view, opens instantly, plain files on disk, your model or none. E
 minor release: built on Mac and iOS where it applies, tested, QA'd in the cloud (GitHub Actions), tagged and pushed.
 
 ## Now
-- [ ] **App Review** for the newest build, iOS and Mac (#32). Held by the one-submission-a-week gate; 2.0.0 drafts exist
-  on App Store Connect with working support, marketing and privacy URLs. Upload the newest build first.
+- [ ] **App Review** for 3.3.0, iOS and Mac (#32). Both builds are on App Store Connect with notes set; the one-submission-a-week gate holds it until 2026-12-08. Submit only with Joshua's yes.
 
 ## 3.x: the editor, finished
 | Version | What ships | Size | Issue |
