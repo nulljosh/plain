@@ -9,3 +9,4 @@
 /build
 landing/screenshots/
 .DS_Store
+.asc/
