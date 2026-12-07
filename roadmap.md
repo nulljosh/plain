@@ -8,3 +8,9 @@
 - [ ] Test Apple Intelligence and all models
 - [ ] Landing page: spacing, margin, padding, mobile-first responsiveness around screenshots (screenshots notes/attachments/2026-11-29/23525-*.png)
 - [ ] Landing page screenshots should be gifs
+
+## Ingested 2026-12-07
+- [ ] Stale App Store name (still Plaintxt, 3.3.0 is live). notes/attachments/2026-12-07/23789-1.png
+- [ ] Bump SEO etc.
+- [ ] Refresh App Store screenshots.
+- [ ] Add an animated banner.
