@@ -14,3 +14,6 @@
 - [ ] Bump SEO etc.
 - [ ] Refresh App Store screenshots.
 - [ ] Add an animated banner.
+
+## Ingested 2026-12-13
+- [ ] (Note "Plain") Refresh the landing page copy. It reads corny: make it simpler and less wordy.
