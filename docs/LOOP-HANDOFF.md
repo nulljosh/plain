@@ -11,14 +11,14 @@ The loop is paused, not live. It is paused to save weekly usage. Nothing is in f
 - Main is at 3.4.0 (commit a237dee), with the landing redone at 550636a just before it.
 - 3.3.0 is live on iPhone and Mac. Apple approved it on 2026-12-02.
 - 3.4.0 Replace in Folder is in: Shift-Command-H on the Mac. It previews every changed line, skips any file that changed since the preview, and can be undone. 81 tests pass on this Mac.
-- CI for a237dee at the time of writing: GitHub Tests queued, cloud QA run in progress. Not green yet.
+- CI at the last check (2026-12-15, evening): the cloud QA run (manual dispatch, run 49721978827) failed. GitHub Tests for 3.4.0 (a237dee) still running. Not green.
 - The landing at plain.jaybulb.com uses Joshua Tree's layout in Plain's own colours, with shorter copy and a new share image.
 - The App Store listing still shows the old name, Plaintxt. "Plain" was taken there, so the next submission needs a new store name.
 - Open issues: #35 (the iOS resolution note), #37 (the stale store name), #38 (Product Hunt refresh), #39 (more settings), #40 (native C or C++ port), #41 (test Apple Intelligence and all models), #42 (landing spacing), #43 (landing screenshots as GIFs). #32 is closed because 3.3.0 was approved.
 
 ## Next, in order
 
-1. Confirm the 3.4.0 checks are green: GitHub Tests and the cloud QA workflow for a237dee. Run `gh run list -L 4` in the plain repo. Do not call it green unless the run says success.
+1. Find out why the cloud QA run 49721978827 failed, then confirm GitHub Tests and QA are green for a237dee. Run `gh run list -L 4` in the plain repo. Do not call it green unless the run says success.
 2. 3.5 Go to Definition (see the plan below).
 3. 3.6 to 3.9 in docs/roadmap.md (git status in the Files tree, the diff view, the iPad folder, tabs and split panes), then 4.0 (the Agent proposes edits to several files at once).
 4. Pick a new App Store name before the next submission.
