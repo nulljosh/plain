@@ -212,7 +212,7 @@ struct FolderReplaceSheet: View {
             }
             Divider()
             HStack {
-                if canUndo { Button("Undo Last Replace", action: undo) }
+                if canUndo { Button("Undo Last Replace", action: undo).keyboardShortcut("z", modifiers: [.command, .option]).help("Undo last replace (⌥⌘Z)") }
                 if more { Text("First 2,000 lines. Run it again for the rest.").font(.caption).foregroundStyle(.secondary) }
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)

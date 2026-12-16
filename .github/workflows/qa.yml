@@ -88,7 +88,7 @@ jobs:
           key 'key code 36 using command down'; shot 8b-replaced 3; key 'key code 53'; sleep 1
           key 'keystroke "s" using command down'; sleep 3
           echo "replaced: [$(cat /tmp/qa/r1.txt)] [$(cat /tmp/qa/r2.txt)]" | tee shots/replace.txt
-          key 'keystroke "h" using {shift down, command down}'; sleep 2; ax button "Undo Last Replace"; shot 8c-undone 3
+          key 'keystroke "h" using {shift down, command down}'; sleep 2; key 'keystroke "z" using {option down, command down}'; shot 8c-undone 3
           key 'key code 53'; sleep 1; key 'keystroke "s" using command down'; sleep 3
           echo "undone: [$(cat /tmp/qa/r1.txt)] [$(cat /tmp/qa/r2.txt)]" | tee -a shots/replace.txt
           # Fail the run when nothing got saved (issue 22); the shots cover the rest by eye.
