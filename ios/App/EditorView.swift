@@ -30,6 +30,7 @@ struct EditorView: View {
     @State private var showAgent = false
     @State private var quickOpening = false
     @State private var searchingFolder = false
+    @State private var replacingInFolder = false
     #endif
     @AppStorage("tabWidth") private var tabWidth = 4.0
     @StateObject var controller = EditorController()   // the wrapped text view, on both platforms
@@ -61,6 +62,7 @@ struct EditorView: View {
         .background { panelShortcuts }
         .sheet(isPresented: $quickOpening) { QuickOpenSheet(near: fileURL) }
         .sheet(isPresented: $searchingFolder) { FolderSearchSheet(near: fileURL) }
+        .sheet(isPresented: $replacingInFolder) { FolderReplaceSheet(near: fileURL) }
         .onAppear { goToPendingLine() }
         .onReceive(NotificationCenter.default.publisher(for: .plainGoToLine)) { note in
             guard let url = fileURL, note.object as? String == Workspace.key(url) else { return }
@@ -172,7 +174,7 @@ struct EditorView: View {
         }
     }
 
-    /// ⌃⌘S, ⌘J, ⇧⌘K (AI), ⌘P (quick open), ⇧⌘F (find in folder) and ⌘↩ . Invisible buttons, so the shortcut works without opening a menu and fires once.
+    /// ⌃⌘S, ⌘J, ⇧⌘K (AI), ⌘P (quick open), ⇧⌘F (find in folder), ⇧⌘H (replace in folder) and ⌘↩ . Invisible buttons, so the shortcut works without opening a menu and fires once.
     private var panelShortcuts: some View {
         Group {
             Button("Files") { showFiles.toggle() }.keyboardShortcut("s", modifiers: [.control, .command])
@@ -181,6 +183,7 @@ struct EditorView: View {
             Button("Complete") { complete() }.keyboardShortcut(.return, modifiers: .command)
             Button("Quick Open") { quickOpening = true }.keyboardShortcut("p", modifiers: .command)
             Button("Find in Folder") { searchingFolder = true }.keyboardShortcut("f", modifiers: [.command, .shift])
+            Button("Replace in Folder") { replacingInFolder = true }.keyboardShortcut("h", modifiers: [.command, .shift])
             Button("Edit with AI") { startInline() }.keyboardShortcut("k", modifiers: .command)
         }
         .opacity(0)
@@ -283,6 +286,7 @@ struct EditorView: View {
                 Divider()
                 Button { quickOpening = true } label: { Label("Quick Open  ⌘P", systemImage: "magnifyingglass.circle") }
                 Button { searchingFolder = true } label: { Label("Find in Folder  ⇧⌘F", systemImage: "doc.text.magnifyingglass") }
+                Button { replacingInFolder = true } label: { Label("Replace in Folder  ⇧⌘H", systemImage: "arrow.left.arrow.right") }
                 Toggle(isOn: $showFiles) { Label("Files  ⌃⌘S", systemImage: "sidebar.left") }
                 Button { startInline() } label: { Label("Edit with AI  ⌘K", systemImage: "text.cursor") }
                 Toggle(isOn: $showAgent) { Label("AI  ⇧⌘K", systemImage: "sidebar.right") }

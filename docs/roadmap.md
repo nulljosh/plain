@@ -4,7 +4,8 @@ Native, no web view, opens instantly, plain files on disk, your model or none. E
 minor release: built on Mac and iOS where it applies, tested, QA'd in the cloud (GitHub Actions), tagged and pushed.
 
 ## Now
-- [ ] **App Review** for 3.3.0, iOS and Mac (#32). Both builds are on App Store Connect with notes set; the one-submission-a-week gate holds it until 2026-12-08. Submit only with Joshua's yes.
+- 3.3.0 is live on iPhone and Mac (approved 2026-12-02).
+- Building 3.4 to 4.0, one row at a time. Nothing goes to App Review without Joshua's yes, and the next version needs a new store name.
 
 ## 3.x: the editor, finished
 | Version | What ships | Size | Issue |
@@ -12,7 +13,7 @@ minor release: built on Mac and iOS where it applies, tested, QA'd in the cloud 
 | 3.1 | Current line highlight on the Mac, and its number set bold in the gutter (iOS has the band already) | S | Done |
 | 3.2 | Show invisibles (tabs, spaces, line ends) and a page guide at a column set in plain.json | S | Done |
 | 3.3 | Big files keep their colour: colour only the visible range above 300 KB, recolour on scroll | M | Done (#33) |
-| 3.4 | Replace in Folder: preview every change, then apply as one undoable step per file | M | |
+| 3.4 | Replace in Folder (⇧⌘H): preview every change, then apply as one undoable step per file | M | Done |
 | 3.5 | Go to Definition (⌘-click) from a symbol index of the open folder, no language server | M | |
 | 3.6 | Git status in the Files tree (changed, new) read from the folder's own .git | M | |
 | 3.7 | Diff view: the file against its last save, read-only, side by side | M | |

@@ -80,10 +80,23 @@ jobs:
           for ch in f o o "(" 1; do key "keystroke \"$ch\""; sleep 0.2; done
           key 'keystroke "s" using command down'; sleep 2
           echo "pair: [$(cat /tmp/qa/pair.swift)]" | tee shots/pair.txt
+          # 3.4: Replace in Folder changes an open file in its window and a closed one on disk, then undoes both.
+          echo "alpha one" > /tmp/qa/r1.txt; echo "two ALPHA" > /tmp/qa/r2.txt
+          open -a "$APP" /tmp/qa/r1.txt; sleep 5
+          key 'keystroke "h" using {shift down, command down}'; sleep 2
+          key 'keystroke "alpha"'; key 'key code 48'; key 'keystroke "omega"'; key 'key code 36'; shot 8-replace-preview 4
+          key 'key code 36 using command down'; shot 8b-replaced 3; key 'key code 53'; sleep 1
+          key 'keystroke "s" using command down'; sleep 3
+          echo "replaced: [$(cat /tmp/qa/r1.txt)] [$(cat /tmp/qa/r2.txt)]" | tee shots/replace.txt
+          key 'keystroke "h" using {shift down, command down}'; sleep 2; ax button "Undo Last Replace"; shot 8c-undone 3
+          key 'key code 53'; sleep 1; key 'keystroke "s" using command down'; sleep 3
+          echo "undone: [$(cat /tmp/qa/r1.txt)] [$(cat /tmp/qa/r2.txt)]" | tee -a shots/replace.txt
           # Fail the run when nothing got saved (issue 22); the shots cover the rest by eye.
           test -s shots/saved.txt || { echo "::error::Cmd-S on Untitled saved no file"; exit 1; }
           grep -q "Notes" "$(head -1 shots/saved.txt)" || { echo "::error::saved file is missing the typed text"; exit 1; }
           grep -q "foo(1)" /tmp/qa/pair.swift || { echo "::error::brackets did not pair (got: $(cat /tmp/qa/pair.swift))"; exit 1; }
+          grep -qF "replaced: [omega one] [two omega]" shots/replace.txt || { echo "::error::Replace in Folder: $(head -1 shots/replace.txt)"; exit 1; }
+          grep -qF "undone: [alpha one] [two ALPHA]" shots/replace.txt || { echo "::error::Undo replace: $(tail -1 shots/replace.txt)"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: qa-shots, path: shots, if-no-files-found: error }

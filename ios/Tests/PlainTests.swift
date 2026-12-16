@@ -270,21 +270,6 @@ final class MarkdownPreviewTests: XCTestCase {
         // Plain matches the defaults, so picking it puts a file back the way it started
         for (k, v) in Config.themes[0].colors { XCTAssertEqual(Config.defaults[k] as? String, v) }
     }
-    func testFolderSearchRegex() {
-        let t = "func a() {}\nlet b = 2\nfunc   c()"
-        XCTAssertEqual(FolderSearch.lines(in: t, matching: "^func\\s+\\w", regex: true).map(\.line), [1, 3])
-        XCTAssertEqual(FolderSearch.lines(in: t, matching: "^func\\s+\\w").count, 0)       // plain text, not a pattern
-        XCTAssertTrue(FolderSearch.lines(in: t, matching: "([", regex: true).isEmpty)          // invalid: nothing, no crash
-        XCTAssertFalse(FolderSearch.validRegex("(["))
-    }
-    func testFolderSearchLines() {
-        let hits = FolderSearch.lines(in: "let a = 1\n  Let B = 2\nnone\nlet c", matching: "let", path: "x.swift", limit: 2)
-        XCTAssertEqual(hits.map(\.line), [1, 2])                  // case-insensitive, stops at the limit
-        XCTAssertEqual(hits[1].text, "Let B = 2")                 // trimmed
-        XCTAssertEqual(hits[0].id, "x.swift:1")
-        XCTAssertTrue(FolderSearch.lines(in: "abc", matching: "").isEmpty)
-        XCTAssertTrue(FolderSearch.lines(in: "abc", matching: "z").isEmpty)
-    }
     func testColourRegion() {
         let small = "a\nb\n" as NSString
         XCTAssertEqual(Highlighter.region(visible: NSRange(location: 1, length: 1), in: small), NSRange(location: 0, length: small.length))

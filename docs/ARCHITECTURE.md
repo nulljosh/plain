@@ -32,6 +32,7 @@ Plain is a native text editor for Mac, iPhone and iPad, plus a command line tool
 | `LLMSettingsView.swift` | AI Settings: provider, model, base URL, key. |
 | `QuickOpen.swift` | ⌘P: rank and open files from the Files folder. |
 | `FolderSearch.swift` | ⇧⌘F: search the text of the Files folder. |
+| `FolderReplace.swift` | ⇧⌘H: preview and replace across the folder. Open files change in their window, the rest on disk. |
 | `FileListView.swift` | Mac sidebar: the files in a folder you pick (sandbox grant via the Open panel). |
 | `Intents.swift` | Shortcuts actions. |
 
