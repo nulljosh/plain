@@ -1,30 +1,42 @@
-# Plain loop handoff (2026-11-29, afternoon)
+# Plain loop handoff (2026-12-15, evening)
 
 ## What the loop is
 
-Claude takes Plain's roadmap one shippable minor at a time, from 3.4 to 5.0 and then to 10.0. Each minor is one row in docs/roadmap.md: built for Mac and iOS where it applies, tested, QA'd in the cloud on GitHub Actions, tagged and pushed. Store submissions also wait on App Review's one-submission-a-week gate, so the loop cannot finish the store side on its own.
+Claude takes Plain's roadmap one shippable minor at a time, from 3.5 to 4.0. Each minor is one row in docs/roadmap.md: built for Mac and iOS where it applies, tested, QA'd in the cloud on GitHub Actions, tagged and pushed. The loop does not submit to the App Store. Every submission waits for Joshua's yes, and App Review allows one submission a week.
+
+The loop is paused, not live. It is paused to save weekly usage. Nothing is in flight.
 
 ## Where things stand
 
-- Main is at 3.3.0 (commit 7aebdb9). Tags v2.5.0 and v3.3.0 have GitHub releases.
-- Shipped since 2.4: regex in Find in Folder (2.6), themes (2.7), auto-closing brackets (2.8), a Mac editor on a native text view (2.9), a macOS 14 and iOS 17 floor (3.0), current line highlight (3.1), invisibles and a page guide (3.2), and big files that keep their colour (3.3, closes #33).
-- Fixed: typing in new windows went nowhere because the folder-tree list had taken focus.
-- CI: every push gets its own run. Cloud QA checks typing, saving, the folder tree and bracket pairing. It runs on macOS 15 because GitHub has retired its macOS 14 runners.
-- Landing and docs are refreshed, and the footer animation is redone (closes #30).
-- App Store Connect, checked 2026-11-29: iOS and Mac 1.1.0 are READY_FOR_SALE. Builds 202611291140 (the 2.0.0 work) are uploaded, but no version is in App Review because the weekly gate is blocked.
-- Open issues: #32 (submit iOS and Mac for App Review) and #35 (the iOS resolution note). Closed: #16, #30, #31, #33, #34 and #36.
-- No open pull requests. No branches are unmerged into main.
-- Mobbin gap matrix: all rows but open-file tabs on iPad are done (that one is 3.9).
+- Main is at 3.4.0 (commit a237dee), with the landing redone at 550636a just before it.
+- 3.3.0 is live on iPhone and Mac. Apple approved it on 2026-12-02.
+- 3.4.0 Replace in Folder is in: Shift-Command-H on the Mac. It previews every changed line, skips any file that changed since the preview, and can be undone. 81 tests pass on this Mac.
+- CI for a237dee at the time of writing: GitHub Tests queued, cloud QA run in progress. Not green yet.
+- The landing at plain.jaybulb.com uses Joshua Tree's layout in Plain's own colours, with shorter copy and a new share image.
+- The App Store listing still shows the old name, Plaintxt. "Plain" was taken there, so the next submission needs a new store name.
+- Open issues: #35 (the iOS resolution note), #37 (the stale store name), #38 (Product Hunt refresh), #39 (more settings), #40 (native C or C++ port), #41 (test Apple Intelligence and all models), #42 (landing spacing), #43 (landing screenshots as GIFs). #32 is closed because 3.3.0 was approved.
 
 ## Next, in order
 
-1. 3.4 Replace in Folder: preview every change, then apply as one undoable step per file.
-2. 3.5 to 3.9 in docs/roadmap.md (Go to Definition, git status in the tree, the diff view, iPad folder, tabs and split panes), then the 4.x Agent rows and 5.0.
-3. #32: submit iOS and Mac for App Review once the weekly gate opens. Send the newest build first, since the repo is at 3.3.0.
-4. #35: finish the iOS resolution note.
+1. Confirm the 3.4.0 checks are green: GitHub Tests and the cloud QA workflow for a237dee. Run `gh run list -L 4` in the plain repo. Do not call it green unless the run says success.
+2. 3.5 Go to Definition (see the plan below).
+3. 3.6 to 3.9 in docs/roadmap.md (git status in the Files tree, the diff view, the iPad folder, tabs and split panes), then 4.0 (the Agent proposes edits to several files at once).
+4. Pick a new App Store name before the next submission.
+
+## The 3.5 plan (not built yet)
+
+- Command-click, and Control-Command-J from the keyboard.
+- No stored index. Search the folder's code files on demand, in the background.
+- A local variable above the caret in the same file wins, unless the word follows a dot.
+- Otherwise, functions and types across the folder, then variables.
+- Several matches show a native menu.
+- Reuse Workspace.files, FolderReplace.openTexts and Workspace.open(path, line:).
+- Use a click gesture recogniser that only accepts Command-clicks on the existing text view. Do not add a new editor layer.
+- Put the tests in a new file. The pre-commit hook rejects files over 5,000 tokens.
+- Add a step to .github/workflows/qa.yml.
 
 ## Restart prompt
 
 ```
-/loop to version 5 then 10. Build out docs/roadmap.md and clean it up first: organize it into a versioned plan (3.x to 5.0, then to 10.0), each minor one shippable row.
+/loop Build Plain (~/Documents/Code/plain) toward 4.0: one docs/roadmap.md minor per pass, starting at 3.5 Go to Definition. Each pass: build, test, push, confirm GitHub Tests are green, tick the roadmap. No App Store submissions. Stop at 4.0.
 ```

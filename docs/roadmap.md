@@ -5,7 +5,7 @@ minor release: built on Mac and iOS where it applies, tested, QA'd in the cloud 
 
 ## Now
 - 3.3.0 is live on iPhone and Mac (approved 2026-12-02).
-- Building 3.4 to 4.0, one row at a time. Nothing goes to App Review without Joshua's yes, and the next version needs a new store name.
+- 3.4 is done and pushed. The loop toward 4.0 is paused until Joshua says go. Nothing goes to App Review without his yes, and the next version needs a new store name.
 
 ## 3.x: the editor, finished
 | Version | What ships | Size | Issue |
