@@ -1,19 +1,18 @@
 # Plain Roadmap
 
-## Ingested 2026-11-29
-- [ ] Approved on App Store; name still stale, Plaintxt
-- [ ] Refresh Product Hunt (screenshots, stale name)
-- [ ] Font size customization; what other settings can we add?
-- [ ] Native C/C++ port?
-- [ ] Test Apple Intelligence and all models
-- [ ] Landing page: spacing, margin, padding, mobile-first responsiveness around screenshots (screenshots notes/attachments/2026-11-29/23525-*.png)
-- [ ] Landing page screenshots should be gifs
+Notes from Joshua land here. The versioned plan is `docs/roadmap.md`.
 
-## Ingested 2026-12-07
-- [ ] Stale App Store name (still Plaintxt, 3.3.0 is live). notes/attachments/2026-12-07/23789-1.png
-- [ ] Bump SEO etc.
-- [ ] Refresh App Store screenshots.
-- [ ] Add an animated banner.
+## Open
+- [ ] App Store name: the listing still says Plaintxt, the old name. "Plain" is taken, so pick a new store name for the next version.
+- [ ] Product Hunt: new screenshots and the new name.
+- [ ] New App Store screenshots.
+- [ ] More settings. Font size is there; what else?
+- [ ] Test Apple Intelligence and every other model.
+- [ ] Landing: turn the AI screenshots into short clips. The hero window already types on its own.
 
-## Ingested 2026-12-13
-- [ ] (Note "Plain") Refresh the landing page copy. It reads corny: make it simpler and less wordy.
+## Done
+- 2026-12-15: landing redone in Joshua Tree's layout with short, plain copy, better phone spacing, a new share image and search description. Old name removed from the site and launch drafts.
+- 2026-12-02: 3.3.0 approved, live on iPhone and Mac.
+
+## Decided
+- Native C or C++ port: no. The app is already native (see Considered in `docs/roadmap.md`).

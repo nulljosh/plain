@@ -1,4 +1,4 @@
-# Launch checklist: Plaintxt
+# Launch checklist: Plain
 
 Joshua does these by hand:
 - Product Hunt: submit at producthunt.com/posts/new using launch/producthunt.md and launch/gallery/. Pick a hunter and a launch day (Tue-Thu, per PH norms).

@@ -14,6 +14,10 @@
   --accent-light: #3a3f47;    /* icon tile top, graphite */
   --accent-deep: #121418;     /* icon tile bottom */
   --ring: color-mix(in srgb, var(--caret) 30%, transparent);
+  --sky-top: #10192c;         /* the landing hero: night blue down to a pale horizon, same in light and dark */
+  --sky-mid: #1b4fb0;
+  --sky-low: #8fb9ff;
+  --sky-ink: #b9d4ff;         /* the second half of the headline, AA on the top two */
   --bg: #ffffff;
   --surface: #f4f5f7;
   --line: #e1e4e8;

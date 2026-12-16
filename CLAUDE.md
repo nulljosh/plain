@@ -1,6 +1,6 @@
 # Plain
 
-Repo at 3.3.0 on main. Store 1.1.0 is live on iOS and Mac (ASC 6809841903, store name Plaintxt); 3.3.0 is in review on iOS and Mac (submitted 2026-12-01 on Joshua's yes, past the weekly gate). Plain text editor. SwiftUI `DocumentGroup` with a wrapped text view on each platform (`UITextView` in CodeEditor.swift, `NSTextView` in MacCodeEditor.swift), one xcodegen target for iOS and macOS, plus a CLI. No web build. Syntax highlighting (regex + tree-sitter ready), on-save formatting (prettier/black/swiftformat).
+Repo at 3.3.0 on main. 3.3.0 is live on iOS and Mac (ASC 6809841903, approved 2026-12-02). Plain text editor. SwiftUI `DocumentGroup` with a wrapped text view on each platform (`UITextView` in CodeEditor.swift, `NSTextView` in MacCodeEditor.swift), one xcodegen target for iOS and macOS, plus a CLI. No web build. Syntax highlighting (regex + tree-sitter ready), on-save formatting (prettier/black/swiftformat).
 
 ## Files
 
@@ -32,7 +32,8 @@ swiftc -O -o plain ios/App/Stats.swift cli/main.swift
 - Never add an editor layer. If a feature needs `NSTextView`/`UITextView`, wrap via `NSViewRepresentable`/`UIViewRepresentable`, keep `TextDocument` untouched.
 - Monospace only inside the editor, and only when the user toggles it. Chrome stays system sans.
 - Formatting is macOS only (Process API unavailable on iOS). Falls back gracefully on missing tools; save never fails.
-- ASC app 6809841903, store name "Plaintxt" ("Plain" was taken). Repo and folder are `plain`, never `plaintxt`.
+- The app is called Plain. "Plaintxt" is the old name: never write it in copy, docs or posts. The App Store listing (ASC 6809841903) still shows it because "Plain" was taken there; the next version needs a new store name.
+- The landing follows Joshua Tree's layout in Plain's own blue and greys. Keep the copy short and literal.
 
 ## The loop
 

@@ -1,6 +1,6 @@
 # Privacy
 
-Plain (Plaintxt on the App Store) is a text editor. It has no accounts, no sign-in, no analytics and no ads. Nothing about you is collected, stored or sold by us.
+Plain is a text editor. It has no accounts, no sign-in, no analytics and no ads. Nothing about you is collected, stored or sold by us.
 
 ## What leaves your device
 

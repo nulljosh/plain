@@ -1,4 +1,4 @@
-// The Mac IDE demo: Plaintxt's own files (ide-files.js, from tools/ide-demo.py), coloured by a few regexes,
+// The Mac IDE demo: Plain's own files (ide-files.js, from tools/ide-demo.py), coloured by a few regexes,
 // with the panes the Mac app has. Nothing runs on a server; the chat lines are canned and say so.
 (function () {
   var data = window.IDE_FILES; if (!data) return;
@@ -45,7 +45,7 @@
   }
   function answer(f) {
     var first = (f.text.match(/^\/\/ (.+)$/m) || [])[1];
-    if (/\.md$/.test(f.path)) return 'The README. It says what Plaintxt is for: a text file is a string, and the system already edits strings well.';
+    if (/\.md$/.test(f.path)) return 'The README. It says what Plain is, what it does, and how to build it.';
     return first ? 'Its first comment says it: ' + first : 'It is a Swift file in the app.';
   }
   var lastDir = '';

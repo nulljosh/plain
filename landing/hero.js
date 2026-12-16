@@ -78,30 +78,21 @@
   // loose tokens at three depths; the middle stays clear for the title
   var sky = document.getElementById('sky'), layers = [];
   if (sky) {
-    var seed = 7, rnd = function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; };
-    var few = innerWidth < 600;
-    var words = ['#', '**', '⌘S', '.txt', '.md', '.swift', 'UTF-8', 'LF', '¶', '⌘Z', '- [ ]', '`code`', '>', '⌘↩', 'CRLF', '⌘J', 'func', '—', '“ ”', '⌘L', '¶', '{ }'];
+    // [token, left %, top %], placed by hand so none touch each other or the words
     var depths = [
-      { cls: 'far', n: 12, size: 22, lag: .7, o: .45, tilt: 10, spin: .02 },
-      { cls: 'mid', n: 9, size: 36, lag: .35, o: .75, tilt: 20, spin: .04 },
-      { cls: 'near', n: 6, size: 60, lag: -.35, o: .95, tilt: 34, spin: .08 }
+      { cls: 'far', size: 34, lag: .3, o: .6, tilt: 6, keys: [['⌘S', 13, 14], ['LF', 3, 33], ['func', 14.5, 45], ['**', 84, 15], ['¶', 95, 31], ['⌘Z', 82.5, 43]] },
+      { cls: 'mid', size: 52, lag: .15, o: .85, tilt: 12, keys: [['{ }', 3.5, 12], ['#', 11, 27], ['UTF-8', 90, 13], ['- [ ]', 86, 27]] },
+      { cls: 'near', size: 72, lag: -.15, o: 1, tilt: 20, keys: [['.md', 4, 46], ['⌘K', 90, 44]] }
     ];
-    depths.forEach(function (d, di) {
+    var few = innerWidth < 1000;   // no room beside the words: only the two corner keys stay
+    depths.forEach(function (d) {
       var layer = sky.appendChild(el('div', 'layer ' + d.cls));
-      var n = few ? (d.cls === 'near' ? 0 : Math.ceil(d.n / 2)) : d.n;
-      for (var i = 0; i < n; i++) {
-        // stratified: alternate sides, each token its own slice of height, jittered so none pile up
-        var side = i % 2, slot = Math.floor(i / 2), slots = Math.ceil(n / 2);
-        var band = d.cls === 'far' ? 24 : 13;
-        var x = side ? 96 - band + rnd() * band - 4 : 2 + rnd() * band;
-        var y = 4 + (slot + .15 + rnd() * .7) * (64 / slots);
-        var hot = d.cls !== 'far' && rnd() < .25;
-        var t = layer.appendChild(el('span', 'tok' + (hot ? ' hot' : ''), words[(i * 7 + di * 5 + 2) % words.length]));
-        t.style.cssText = 'left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;--s:' + d.size + 'px;opacity:' + d.o + ';' +
-          'animation-duration:' + (5 + rnd() * 5).toFixed(1) + 's;animation-delay:' + (-rnd() * 10).toFixed(1) + 's;--r:' + Math.round(rnd() * 30 - 15) + 'deg';
-        t.dataset.spin = ((rnd() < .5 ? -1 : 1) * d.spin * (.6 + rnd() * .8)).toFixed(3);
-      }
-      layers.push({ layer: layer, lag: d.lag, tilt: d.tilt, toks: Array.prototype.slice.call(layer.children) });
+      d.keys.forEach(function (k, i) {
+        if (few && !(d.cls === 'mid' && k[2] < 14)) return;
+        var t = layer.appendChild(el('span', 'tok', k[0]));
+        t.style.cssText = 'left:' + k[1] + '%;top:' + k[2] + '%;--s:' + (few ? 40 : d.size) + 'px;opacity:' + d.o + ';animation-duration:' + (6 + i) + 's;animation-delay:' + (-i * 1.7) + 's';
+      });
+      layers.push({ layer: layer, lag: d.lag, tilt: d.tilt });
     });
   }
 
@@ -114,10 +105,9 @@
     for (var k in now) { var dd = goal[k] - now[k]; now[k] = Math.abs(dd) < .05 ? goal[k] : now[k] + dd * .12; if (now[k] !== goal[k]) moving = true; }
     var y = now.y;
     if (y < innerHeight * 1.4) {
-      if (ground) ground.style.transform = 'translate3d(' + (now.px * 8).toFixed(2) + 'px,' + (y * .55 + now.py * 5).toFixed(2) + 'px,0)';
+      if (ground) ground.style.transform = 'translate3d(' + (now.px * 8).toFixed(2) + 'px,' + (y * .06 + now.py * 3).toFixed(2) + 'px,0)';
       layers.forEach(function (L) {
         L.layer.style.transform = 'translate3d(' + (now.px * L.tilt).toFixed(2) + 'px,' + (y * L.lag + now.py * L.tilt * .6).toFixed(2) + 'px,0)';
-        L.toks.forEach(function (t) { t.style.rotate = (y * t.dataset.spin).toFixed(2) + 'deg'; });
       });
       if (copy) { copy.style.transform = 'translate3d(0,' + (y * .2).toFixed(2) + 'px,0)'; copy.style.opacity = Math.max(0, 1 - y / (innerHeight * .7)); }
     }
