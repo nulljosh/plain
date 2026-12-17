@@ -12,3 +12,6 @@ Notes from Joshua land here. The versioned plan is `docs/roadmap.md`.
 
 ## Decided
 - Native C or C++ port: no. The app is already native (see Considered in `docs/roadmap.md`).
+
+## Ingested 2026-12-17
+- [ ] (Note "Plain") Is it still Plaintxt on the App Store? Same as the App Store name item above.
