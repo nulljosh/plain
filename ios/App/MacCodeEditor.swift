@@ -70,6 +70,9 @@ struct CodeEditor: NSViewRepresentable {
     var monospaced: Bool
     var showLineNumbers: Bool
     var tabWidth: Int
+    var lineHeight: Double
+    var pageGuide: Int
+    var checkSpelling: Bool
     var controller: EditorController
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -131,7 +134,8 @@ struct CodeEditor: NSViewRepresentable {
         if changed || c.styleKey != key { c.styleKey = key; c.restyle(tv) }
         scroll.rulersVisible = showLineNumbers
         c.invisibles.invisibles = UserDefaults.standard.bool(forKey: "showInvisibles")
-        c.invisibles.guideColumn = Int(UserDefaults.standard.double(forKey: "pageGuide"))
+        c.invisibles.guideColumn = pageGuide
+        if tv.isContinuousSpellCheckingEnabled != checkSpelling { tv.isContinuousSpellCheckingEnabled = checkSpelling }
     }
 
     final class Coordinator: NSObject, NSTextViewDelegate {
@@ -210,7 +214,7 @@ struct CodeEditor: NSViewRepresentable {
             let full = NSRange(location: 0, length: (s as NSString).length)
             let base = p.monospaced ? NSFont.monospacedSystemFont(ofSize: p.size, weight: .regular) : NSFont.systemFont(ofSize: p.size)
             let para = NSMutableParagraphStyle()
-            para.lineSpacing = p.size * 0.25
+            para.lineSpacing = p.size * (p.lineHeight - 1)
             para.tabStops = []
             para.defaultTabInterval = (" " as NSString).size(withAttributes: [.font: base]).width * CGFloat(p.tabWidth)
             let attrs: [NSAttributedString.Key: Any] = [.font: base, .foregroundColor: NSColor.labelColor, .paragraphStyle: para]

@@ -47,6 +47,7 @@ struct TextCommands: Commands {
     @AppStorage("fontSize") private var fontSize = 15.0
     @AppStorage("monospaced") private var monospaced = false
     @AppStorage("formatOnSave") private var formatOnSave = false
+    @AppStorage("tabWidth") private var tabWidth = 4.0
     @AppStorage("theme") private var theme = "Plain"
     @AppStorage("recentFolders") private var recentFolders = ""   // newline-separated, newest first; Workspace writes it
     private var recent: [String] { recentFolders.split(separator: "\n").map(String.init) }
@@ -63,12 +64,16 @@ struct TextCommands: Commands {
             .disabled(recent.isEmpty)
         }
         CommandMenu("Text") {
-            Button("Bigger") { fontSize = min(40, fontSize + 1) }.keyboardShortcut("=", modifiers: .command)
-            Button("Smaller") { fontSize = max(9, fontSize - 1) }.keyboardShortcut("-", modifiers: .command)
-            Button("Actual Size") { fontSize = 15 }.keyboardShortcut("0", modifiers: .command)
+            Button("Bigger") { Config.resize(to: fontSize + 1) }.keyboardShortcut("=", modifiers: .command)
+            Button("Smaller") { Config.resize(to: fontSize - 1) }.keyboardShortcut("-", modifiers: .command)
+            Button("Actual Size") { Config.resize(to: 15) }.keyboardShortcut("0", modifiers: .command)
             Divider()
-            Toggle("Monospaced", isOn: $monospaced).keyboardShortcut("m", modifiers: [.command, .shift])
-            Toggle("Format on Save", isOn: $formatOnSave)
+            Toggle("Monospaced", isOn: $monospaced.kept(as: "monospaced")).keyboardShortcut("m", modifiers: [.command, .shift])
+            Toggle("Format on Save", isOn: $formatOnSave.kept(as: "formatOnSave"))
+            Picker("Tab Width", selection: $tabWidth.kept(as: "tabWidth")) {
+                ForEach([2.0, 4.0, 8.0], id: \.self) { Text("\(Int($0)) Spaces").tag($0) }
+            }
+            WritingSettings()
             Divider()
             Picker("Theme", selection: Binding(get: { theme }, set: { theme = $0; Config.applyTheme($0) })) {
                 ForEach(Config.themes) { Text($0.name).tag($0.name) }

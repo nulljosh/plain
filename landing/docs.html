@@ -97,11 +97,14 @@ td{color:var(--sub)}
 <p>API keys live in the Keychain on your device and are never sent to us. Inserts from the model are code only, with no chatter around them.</p>
 
 <h2 id="settings">Settings</h2>
-<p>Settings are a text file at <code>~/Library/Application Support/Plain/plain.json</code>. Save it and Plain applies it. These are the keys and their defaults:</p>
+<p>Settings are a text file at <code>~/Library/Application Support/Plain/plain.json</code>. Save it and Plain applies it. Size, font, spacing, tab width, page guide, spell check and theme are also in the Text menu on Mac and the View menu on iPhone and iPad, and a change there is written to the file. These are the keys and their defaults:</p>
 <pre><code>{
   "fontSize": 15,
+  "lineHeight": 1.25,
   "tabWidth": 4,
+  "pageGuide": 0,
   "monospaced": false,
+  "checkSpelling": false,
   "model": "qwen2.5-coder:1.5b-base",
   "formatOnSave": false,
   "keywordColor": "#1660E8",

@@ -33,6 +33,9 @@ struct EditorView: View {
     @State private var replacingInFolder = false
     #endif
     @AppStorage("tabWidth") private var tabWidth = 4.0
+    @AppStorage("lineHeight") private var lineHeight = 1.25
+    @AppStorage("pageGuide") private var pageGuide = 0.0
+    @AppStorage("checkSpelling") private var checkSpelling = false
     @StateObject var controller = EditorController()   // the wrapped text view, on both platforms
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -139,10 +142,10 @@ struct EditorView: View {
             Button("Line Numbers") { showLineNumbers.toggle() }.keyboardShortcut("n", modifiers: [.command, .shift])
             Button("Agent") { chatting = true }.keyboardShortcut("k", modifiers: [.command, .shift])
             Button("Edit with AI") { startInline() }.keyboardShortcut("k", modifiers: .command)
-            Button("Bigger") { fontSize = min(40, fontSize + 1) }.keyboardShortcut("=", modifiers: .command)
-            Button("Smaller") { fontSize = max(9, fontSize - 1) }.keyboardShortcut("-", modifiers: .command)
-            Button("Actual Size") { fontSize = 15 }.keyboardShortcut("0", modifiers: .command)
-            Button("Monospaced") { monospaced.toggle() }.keyboardShortcut("m", modifiers: [.command, .shift])
+            Button("Bigger") { Config.resize(to: fontSize + 1) }.keyboardShortcut("=", modifiers: .command)
+            Button("Smaller") { Config.resize(to: fontSize - 1) }.keyboardShortcut("-", modifiers: .command)
+            Button("Actual Size") { Config.resize(to: 15) }.keyboardShortcut("0", modifiers: .command)
+            Button("Monospaced") { Config.set(["monospaced": !monospaced]) }.keyboardShortcut("m", modifiers: [.command, .shift])
         }
         .opacity(0)
         .accessibilityHidden(true)
@@ -204,8 +207,9 @@ struct EditorView: View {
 
     private var codeEditor: some View {
         CodeEditor(text: $document.text, type: type, size: fontSize, monospaced: monospaced,
-                   showLineNumbers: showLineNumbers, tabWidth: Config.tabWidth, controller: controller)
-            .id(tabWidth)   // a width change restyles through a fresh view; the text lives in the document
+                   showLineNumbers: showLineNumbers, tabWidth: Config.tabWidth, lineHeight: Config.lineHeight,
+                   pageGuide: Int(pageGuide), checkSpelling: checkSpelling, controller: controller)
+            .id("\(tabWidth) \(lineHeight)")   // a width or spacing change restyles through a fresh view; the text lives in the document
     }
 
     private func goToLine() {
@@ -257,14 +261,15 @@ struct EditorView: View {
                 Button { lineInput = ""; goingToLine = true } label: { Label("Go to Line", systemImage: "arrow.right.to.line") }
                 Button { outlining = true } label: { Label("Outline", systemImage: "list.bullet.indent") }
                 Toggle(isOn: $previewing) { Label("Markdown Preview", systemImage: "doc.richtext") }
-                Picker(selection: $tabWidth) {
+                Picker(selection: $tabWidth.kept(as: "tabWidth")) {
                     ForEach([2.0, 4.0, 8.0], id: \.self) { Text("\(Int($0)) Spaces").tag($0) }
                 } label: { Label("Tab Width", systemImage: "arrow.right.to.line.compact") }
                     .pickerStyle(.menu)
+                WritingSettings()
                 Divider()
-                Toggle(isOn: $monospaced) { Label("Monospaced", systemImage: "textformat") }
-                Button { fontSize = min(40, fontSize + 1) } label: { Label("Bigger", systemImage: "textformat.size.larger") }
-                Button { fontSize = max(9, fontSize - 1) } label: { Label("Smaller", systemImage: "textformat.size.smaller") }
+                Toggle(isOn: $monospaced.kept(as: "monospaced")) { Label("Monospaced", systemImage: "textformat") }
+                Button { Config.resize(to: fontSize + 1) } label: { Label("Bigger", systemImage: "textformat.size.larger") }
+                Button { Config.resize(to: fontSize - 1) } label: { Label("Smaller", systemImage: "textformat.size.smaller") }
                 Picker(selection: Binding(get: { theme }, set: { theme = $0; Config.applyTheme($0) })) {
                     ForEach(Config.themes) { Text($0.name).tag($0.name) }
                 } label: { Label("Theme", systemImage: "paintpalette") }

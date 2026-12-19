@@ -77,6 +77,9 @@ struct CodeEditor: UIViewRepresentable {
     var monospaced: Bool
     var showLineNumbers: Bool
     var tabWidth: Int
+    var lineHeight: Double
+    var pageGuide: Int
+    var checkSpelling: Bool
     var controller: EditorController
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -117,7 +120,8 @@ struct CodeEditor: UIViewRepresentable {
         if changed || context.coordinator.styleKey != key { context.coordinator.styleKey = key; context.coordinator.restyle(tv, parent: self) }
         c.update(lineNumbers: showLineNumbers, lines: LineIndex(text), size: size, monospaced: monospaced)
         tv.layoutManager.showsInvisibleCharacters = UserDefaults.standard.bool(forKey: "showInvisibles")   // TextKit 1 draws them
-        c.guideColumn = Int(UserDefaults.standard.double(forKey: "pageGuide"))
+        c.guideColumn = pageGuide
+        tv.spellCheckingType = checkSpelling ? .yes : .no
     }
 
     final class Coordinator: NSObject, UITextViewDelegate {
@@ -176,7 +180,7 @@ struct CodeEditor: UIViewRepresentable {
             let s = tv.text ?? ""
             let full = NSRange(location: 0, length: (s as NSString).length)
             let para = NSMutableParagraphStyle()
-            para.lineSpacing = p.size * 0.25
+            para.lineSpacing = p.size * (p.lineHeight - 1)
             let base = EditorContainer.font(p.size, monospaced: p.monospaced)
             para.tabStops = []
             para.defaultTabInterval = (" " as NSString).size(withAttributes: [.font: base]).width * CGFloat(p.tabWidth)

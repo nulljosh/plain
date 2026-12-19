@@ -108,6 +108,21 @@ final class ConfigTests: XCTestCase {
         XCTAssertTrue(Config.apply(#"{"keywordColor": "red"}"#))
         XCTAssertEqual(Config.color("keywordColor"), def)
     }
+    func testMenuChangeSurvivesALaunch() {
+        Config.resize(to: 22); Config.set(["checkSpelling": true, "lineHeight": 1.5])
+        for k in ["fontSize", "checkSpelling", "lineHeight"] { UserDefaults.standard.removeObject(forKey: k) }
+        Config.load()   // what a launch does
+        XCTAssertEqual(UserDefaults.standard.double(forKey: "fontSize"), 22)
+        XCTAssertTrue(UserDefaults.standard.bool(forKey: "checkSpelling"))
+        XCTAssertEqual(Config.lineHeight, 1.5)
+        Config.set(Config.defaults)
+    }
+    func testSizeAndSpacingStayInRange() {
+        Config.resize(to: 99); XCTAssertEqual(UserDefaults.standard.double(forKey: "fontSize"), 40)
+        Config.resize(to: 2); XCTAssertEqual(UserDefaults.standard.double(forKey: "fontSize"), 9)
+        UserDefaults.standard.set(9.0, forKey: "lineHeight"); XCTAssertEqual(Config.lineHeight, 1.25)
+        Config.set(Config.defaults)
+    }
     func testFileCreatedWithDefaults() throws {
         let d = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: Config.url)) as? [String: Any])
         XCTAssertEqual(Set(d.keys), Set(Config.defaults.keys))
