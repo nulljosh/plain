@@ -6,7 +6,7 @@ import SwiftUI
 
 enum Config {
     static let defaults: [String: Any] = [
-        "fontSize": 15.0, "tabWidth": 4.0, "pageGuide": 0.0, "monospaced": false, "model": "qwen2.5-coder:1.5b-base",
+        "fontSize": 15.0, "lineHeight": 1.25, "tabWidth": 4.0, "pageGuide": 0.0, "monospaced": false, "checkSpelling": false, "model": "qwen2.5-coder:1.5b-base",
         "formatOnSave": false, "keywordColor": "#1660E8", "stringColor": "#34C759", "numberColor": "#FF9500",
         "commentColor": "#8E8E93", "linkColor": "#007AFF",
     ]
@@ -15,6 +15,12 @@ enum Config {
     static var tabWidth: Int {
         let w = UserDefaults.standard.double(forKey: "tabWidth")
         return w >= 1 && w <= 16 ? Int(w) : 4
+    }
+
+    /// Line height as a multiple of the text size, 1 to 3. Unset or nonsense means 1.25.
+    static var lineHeight: Double {
+        let h = UserDefaults.standard.double(forKey: "lineHeight")
+        return h >= 1 && h <= 3 ? h : 1.25
     }
 
     /// "#RRGGBB" from the config, falling back to the default.
@@ -82,10 +88,42 @@ extension Config {
     /// Sets the colours now and writes them into plain.json. A file that isn't valid JSON (mid-edit) is left alone.
     static func applyTheme(_ name: String) {
         guard let t = themes.first(where: { $0.name == name }) else { return }
-        for (k, v) in t.colors { UserDefaults.standard.set(v, forKey: k) }
+        set(t.colors)
+    }
+
+    /// A menu changed a setting. Both places take it: plain.json is read again at every launch, so a value kept
+    /// only in UserDefaults would go back to the old one.
+    static func set(_ values: [String: Any]) {
+        for (k, v) in values { UserDefaults.standard.set(v, forKey: k) }
         let u = url
-        guard var d = (try? Data(contentsOf: u)).flatMap({ try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }) else { return }
-        for (k, v) in t.colors { d[k] = v }
-        try? JSONSerialization.data(withJSONObject: d, options: [.prettyPrinted, .sortedKeys]).write(to: u)
+        guard let old = (try? Data(contentsOf: u)).flatMap({ try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }) else { return }
+        try? JSONSerialization.data(withJSONObject: old.merging(values) { $1 }, options: [.prettyPrinted, .sortedKeys]).write(to: u)
+    }
+
+    static func resize(to size: Double) { set(["fontSize": min(40, max(9, size))]) }
+}
+
+extension Binding {
+    /// The same setting, written to plain.json as well when a menu changes it.
+    func kept(as key: String) -> Binding { Binding(get: { wrappedValue }, set: { Config.set([key: $0]) }) }
+}
+
+/// Line spacing, the page guide and spell check: the same three rows in the View menu on iPhone and the Text menu on the Mac.
+struct WritingSettings: View {
+    @AppStorage("lineHeight") private var lineHeight = 1.25
+    @AppStorage("pageGuide") private var pageGuide = 0.0
+    @AppStorage("checkSpelling") private var checkSpelling = false
+
+    var body: some View {
+        Picker(selection: $lineHeight.kept(as: "lineHeight")) {
+            Text("Tight").tag(1.1); Text("Normal").tag(1.25); Text("Loose").tag(1.5)
+        } label: { Label("Line Spacing", systemImage: "arrow.up.and.down.text.horizontal") }
+            .pickerStyle(.menu)
+        Picker(selection: $pageGuide.kept(as: "pageGuide")) {
+            Text("Off").tag(0.0)
+            ForEach([80.0, 100.0, 120.0], id: \.self) { Text("Column \(Int($0))").tag($0) }
+        } label: { Label("Page Guide", systemImage: "ruler") }
+            .pickerStyle(.menu)
+        Toggle(isOn: $checkSpelling.kept(as: "checkSpelling")) { Label("Check Spelling", systemImage: "textformat.abc.dottedunderline") }
     }
 }
