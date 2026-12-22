@@ -17,15 +17,15 @@ Open a file, type, save. That's the whole app. Plain reads and writes text, Mark
 ## First comment (maker story)
 Text editors used to be a solved problem. Now they're a div soup, a browser in a trench coat, or a subscription. I wanted something closer to Sublime Text: open a file, type, save, and get out of the way.
 
-So I built Plain around one idea: a text file is just a string, and the OS already knows how to handle strings better than any app I could write. SwiftUI's DocumentGroup gives me open, save, autosave, rename, Open Recent and iCloud versioning for free. TextEditor gives me undo, redo, selection, find, dictation and VoiceOver, because under the hood it's the same NSTextView and UITextView every native app uses. I added exactly three things on top: a monospaced toggle, a font size stepper, and a status line with counts. That's it.
+So I built Plain around one idea: a text file is just a string, and the OS already knows how to handle strings better than any app I could write. SwiftUI's DocumentGroup gives me open, save, autosave, rename, Open Recent and iCloud versioning for free. NSTextView and UITextView, the same text views every native app uses, give me undo, redo, selection, find, dictation and VoiceOver.
 
 There's also a small command line tool that shares the same counting logic as the app, so `plain stat` works from a terminal without duplicating anything.
 
-No line numbers yet, no syntax highlighting beyond light regex colouring for code and Markdown, no multiple encodings. Those need dropping straight to NSTextView, which is the exact shortcut the whole project is built to avoid. They'll come when a real file needs them.
+On top of that there are line numbers, an outline, Markdown preview and light colouring for code and Markdown. On the Mac you can open a whole folder and search it.
 
-On the Mac, press ⌘↩ in a code file and a model running on your own machine through Ollama fills in at the cursor. No Ollama, nothing happens.
+The AI is the one you pick: Claude, Ollama, Apple Intelligence or any OpenAI-style server. ⌘K rewrites the line or selection in place, and ⌘↩ writes at the cursor.
 
-Plain is free on the Mac App Store and on the web.
+Plain is free on the App Store for Mac, iPhone and iPad.
 
 ## Pricing line
 Free.
