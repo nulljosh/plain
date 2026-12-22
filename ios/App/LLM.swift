@@ -63,7 +63,7 @@ enum LLM {
             if appleReady { return try await apple(user, system: system) }
             do { return try await Complete.chat(system: system, user: user) } catch CompleteError.offline { throw LLMError.unavailable }
         case .apple: return try await apple(user, system: system)
-        case .ollama: return try await Complete.chat(system: system, user: user)
+        case .ollama: return try await Complete.chat(system: system, user: user, model: model)
         case .claude: return try await claude(user, system: system)
         case .custom: return try await custom(user, system: system)
         }
@@ -97,7 +97,7 @@ enum LLM {
 
     /// Apple Intelligence: iOS/macOS 26 with it turned on. Older systems (back to macOS 14 and iOS 17) say no here
     /// and Automatic falls through to Ollama.
-    private static var appleReady: Bool {
+    static var appleReady: Bool {
         guard #available(iOS 26, macOS 26, *) else { return false }
         if case .available = SystemLanguageModel.default.availability { return true }
         return false
@@ -110,8 +110,9 @@ enum LLM {
 
     /// Anthropic Messages API over URLSession (Swift has no official SDK). Server-side fallback is on for the
     /// models that support it, so a refusal is retried on another model instead of coming back empty.
-    private static func claude(_ user: String, system: String) async throws -> String {
-        guard let key = Keychain.get("claude"), !key.isEmpty else { throw LLMError.noKey("Claude") }
+    /// `key` is a parameter so the tests never touch the real one.
+    static func claude(_ user: String, system: String, key: String? = Keychain.get("claude")) async throws -> String {
+        guard let key, !key.isEmpty else { throw LLMError.noKey("Claude") }
         var r = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
         r.httpMethod = "POST"
         r.timeoutInterval = 300
