@@ -63,7 +63,7 @@ enum LLM {
             if appleReady { return try await apple(user, system: system) }
             do { return try await Complete.chat(system: system, user: user) } catch CompleteError.offline { throw LLMError.unavailable }
         case .apple: return try await apple(user, system: system)
-        case .ollama: return try await Complete.chat(system: system, user: user)
+        case .ollama: return try await Complete.chat(system: system, user: user, wanted: model)
         case .claude: return try await claude(user, system: system)
         case .custom: return try await custom(user, system: system)
         }

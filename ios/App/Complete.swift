@@ -54,9 +54,8 @@ enum Complete {
         return v?.volumeAvailableCapacityForImportantUsage.map { Int($0 / 1_000_000_000) }
     }
 
-    private static func resolve(chat: Bool) async throws -> String {
+    private static func resolve(_ wanted: String, chat: Bool) async throws -> String {
         guard let list = await installed() else { throw CompleteError.offline }
-        let wanted = chat ? chatModel : model
         guard let m = pick(list, wanted: wanted, chat: chat) else { throw CompleteError.noModel(wanted) }
         return m
     }
@@ -76,7 +75,7 @@ enum Complete {
 
     static func fill(prefix: String, suffix: String) async throws -> String {
         let j = try await post("api/generate", [
-            "model": try await resolve(chat: false), "raw": true, "stream": false,
+            "model": try await resolve(model, chat: false), "raw": true, "stream": false,
             "prompt": "<|fim_prefix|>\(prefix.suffix(4000))<|fim_suffix|>\(suffix.prefix(1000))<|fim_middle|>",
             "options": ["num_predict": 96, "temperature": 0.2,
                         "stop": ["<|fim_prefix|>", "<|fim_suffix|>", "<|fim_middle|>", "<|endoftext|>", "<|file_sep|>", "\n\n"]],
@@ -86,9 +85,9 @@ enum Complete {
         return out
     }
 
-    static func chat(system: String, user: String) async throws -> String {
+    static func chat(system: String, user: String, wanted: String = chatModel) async throws -> String {
         let j = try await post("api/chat", [
-            "model": try await resolve(chat: true), "stream": false,
+            "model": try await resolve(wanted, chat: true), "stream": false,
             "messages": [["role": "system", "content": system], ["role": "user", "content": user]],
         ])
         guard let out = (j["message"] as? [String: Any])?["content"] as? String else { throw CompleteError.badReply }

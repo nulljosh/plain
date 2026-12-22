@@ -181,6 +181,72 @@ final class CompleteTests: XCTestCase {
     }
 }
 
+/// Answers for Ollama and a custom server, so the provider tests need neither. Keeps the last body sent.
+final class StubServer: URLProtocol {
+    static var replies: [String: String] = [:]   // path: JSON
+    static var sent: [String: Any] = [:]
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        if let s = request.httpBodyStream {   // URLSession hands a protocol the body as a stream
+            s.open(); defer { s.close() }
+            Self.sent = (try? JSONSerialization.jsonObject(with: s)) as? [String: Any] ?? [:]
+        }
+        let reply = Self.replies[request.url!.path]
+        let resp = HTTPURLResponse(url: request.url!, statusCode: reply == nil ? 404 : 200, httpVersion: nil, headerFields: nil)!
+        client?.urlProtocol(self, didReceive: resp, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data((reply ?? "{}").utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
+}
+
+final class ProviderTests: XCTestCase {
+    private let keys = ["llmProvider", "llmModel", "llmBaseURL"]
+    private var saved: [String: Any] = [:]
+    override func setUp() {
+        for k in keys { saved[k] = UserDefaults.standard.object(forKey: k); UserDefaults.standard.removeObject(forKey: k) }
+        StubServer.replies = [:]; StubServer.sent = [:]
+        URLProtocol.registerClass(StubServer.self)
+    }
+    override func tearDown() {
+        URLProtocol.unregisterClass(StubServer.self)
+        for k in keys { UserDefaults.standard.set(saved[k], forKey: k) }
+    }
+    private func pick(_ p: LLMProvider, model: String = "") {
+        UserDefaults.standard.set(p.rawValue, forKey: "llmProvider"); UserDefaults.standard.set(model, forKey: "llmModel")
+    }
+
+    func testOllamaUsesThePickedModel() async throws {
+        StubServer.replies = ["/api/tags": #"{"models": [{"name": "qwen2.5-coder:1.5b"}, {"name": "llama3.2:latest"}]}"#,
+                              "/api/chat": #"{"message": {"content": "hi"}}"#]
+        pick(.ollama, model: "llama3.2")
+        let picked = try await LLM.chat("hello")
+        XCTAssertEqual(picked, "hi"); XCTAssertEqual(StubServer.sent["model"] as? String, "llama3.2:latest")
+        pick(.ollama)
+        _ = try await LLM.chat("hello")
+        XCTAssertEqual(StubServer.sent["model"] as? String, Complete.chatModel)   // nothing typed: the default
+    }
+    func testCustomServer() async throws {
+        UserDefaults.standard.set("https://stub.test/v1", forKey: "llmBaseURL"); pick(.custom, model: "m")
+        StubServer.replies = ["/v1/chat/completions": #"{"choices": [{"message": {"content": "hi"}}]}"#]
+        let reply = try await LLM.chat("hello", context: "the file")
+        XCTAssertEqual(reply, "hi"); XCTAssertEqual(StubServer.sent["model"] as? String, "m")
+        let messages = StubServer.sent["messages"] as? [[String: String]]
+        XCTAssertEqual(messages?.first?["content"]?.hasSuffix("the file"), true)
+        XCTAssertEqual(messages?.last?["content"], "hello")
+        StubServer.replies = ["/v1/chat/completions": #"{"choices": [{"message": {"content": "UNKNOWN"}}]}"#]
+        do { _ = try await LLM.chat("hello"); XCTFail("should throw") }
+        catch { XCTAssertEqual(error.localizedDescription, LLMError.noAnswer.localizedDescription) }
+    }
+    /// A real reply where Apple Intelligence is on; everywhere else the message that says how to get a model.
+    func testAppleAnswersOrSaysWhy() async {
+        pick(.apple)
+        do { let reply = try await LLM.chat("Say hello."); XCTAssertFalse(reply.isEmpty) }
+        catch { XCTAssertEqual(error.localizedDescription, LLMError.unavailable.localizedDescription) }
+    }
+}
+
 final class TextToolTests: XCTestCase {
     func testSortsLinesNaturally() { XCTAssertEqual(TextTool.sortLines.apply("b\na10\na2\n"), "a2\na10\nb\n") }
     func testRemovesDuplicatesKeepingOrder() { XCTAssertEqual(TextTool.uniqueLines.apply("x\ny\nx\nz\ny"), "x\ny\nz") }
