@@ -289,6 +289,17 @@ final class LLMTests: XCTestCase {
         StubServer.replies[path] = (500, #"{"error": {"message": "busy"}}"#)
         await fails(.http(500, "busy")) { try await LLM.chat("hi") }
     }
+    func testFillAsksOtherProvidersForTheMissingPiece() async throws {
+        use(.apple)
+        if !LLM.appleReady { await fails(.unavailable) { try await LLM.fill(prefix: "a = ", suffix: "", ext: "py") } }
+        use(.custom, model: "m"); UserDefaults.standard.set("http://localhost:9/v1", forKey: "llmBaseURL")
+        StubServer.replies["/v1/chat/completions"] = (200, #"{"choices": [{"message": {"content": "1"}}]}"#)
+        let out = try await LLM.fill(prefix: "a = ", suffix: "\n", ext: "py")
+        XCTAssertEqual(out, "1")
+        let sent = try XCTUnwrap(StubServer.sent.last)
+        let messages = try XCTUnwrap(sent.body["messages"] as? [[String: String]])
+        XCTAssertTrue(messages.last?["content"]?.contains("<CURSOR>") == true)
+    }
 }
 
 final class TextToolTests: XCTestCase {
