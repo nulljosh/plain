@@ -181,6 +181,116 @@ final class CompleteTests: XCTestCase {
     }
 }
 
+/// Stands in for every AI server: canned replies by URL path, and a record of what was sent. No reply means offline.
+final class StubServer: URLProtocol {
+    static var replies: [String: (status: Int, json: String)] = [:]
+    static var sent: [(request: URLRequest, body: [String: Any])] = []
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        var body = Data()
+        if let s = request.httpBodyStream {   // URLSession hands the body over as a stream
+            s.open(); defer { s.close() }
+            var buf = [UInt8](repeating: 0, count: 4096)
+            while true {
+                let n = s.read(&buf, maxLength: 4096)
+                if n <= 0 { break }
+                body.append(contentsOf: buf[0..<n])
+            }
+        }
+        Self.sent.append((request, (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] ?? [:]))
+        guard let url = request.url, let r = Self.replies[url.path],
+              let resp = HTTPURLResponse(url: url, statusCode: r.status, httpVersion: nil, headerFields: nil) else {
+            client?.urlProtocol(self, didFailWithError: URLError(.cannotConnectToHost)); return
+        }
+        client?.urlProtocol(self, didReceive: resp, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(r.json.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
+}
+
+final class LLMTests: XCTestCase {
+    private let keys = ["llmProvider", "llmModel", "llmBaseURL"]
+    private var saved: [String: Any] = [:]
+    override func setUp() {
+        for k in keys { saved[k] = UserDefaults.standard.object(forKey: k); UserDefaults.standard.removeObject(forKey: k) }
+        StubServer.replies = [:]; StubServer.sent = []
+        URLProtocol.registerClass(StubServer.self)
+    }
+    override func tearDown() {
+        URLProtocol.unregisterClass(StubServer.self)
+        for k in keys { UserDefaults.standard.set(saved[k], forKey: k) }
+    }
+    private func use(_ p: LLMProvider, model: String = "") {
+        UserDefaults.standard.set(p.rawValue, forKey: "llmProvider"); UserDefaults.standard.set(model, forKey: "llmModel")
+    }
+    private func fails(_ want: LLMError, line: UInt = #line, _ call: () async throws -> String) async {
+        do { _ = try await call(); XCTFail("should throw", line: line) }
+        catch { XCTAssertEqual(error.localizedDescription, want.localizedDescription, line: line) }
+    }
+
+    func testAppleAnswersOrSaysUnavailable() async throws {
+        use(.apple)
+        guard LLM.appleReady else { await fails(.unavailable) { try await LLM.chat("hi") }; return }
+        let out = try await LLM.chat("Reply with the word yes.")
+        XCTAssertFalse(out.isEmpty, "live Apple Intelligence answers")
+    }
+    func testAutomaticFallsBackToOllama() async throws {
+        try XCTSkipIf(LLM.appleReady, "Automatic picks Apple Intelligence here")
+        use(.automatic)
+        await fails(.unavailable) { try await LLM.chat("hi") }
+        StubServer.replies = ["/api/tags": (200, #"{"models": [{"name": "llama3.2:latest"}]}"#),
+                              "/api/chat": (200, #"{"message": {"content": "hello"}}"#)]
+        let out = try await LLM.chat("hi")
+        XCTAssertEqual(out, "hello")
+    }
+    func testOllamaUsesThePickedModel() async throws {
+        StubServer.replies = ["/api/tags": (200, #"{"models": [{"name": "qwen2.5-coder:1.5b"}, {"name": "llama3.2:latest"}]}"#),
+                              "/api/chat": (200, #"{"message": {"content": "hello"}}"#)]
+        use(.ollama, model: "llama3.2")
+        let out = try await LLM.chat("hi", context: "the file")
+        XCTAssertEqual(out, "hello")
+        XCTAssertEqual(StubServer.sent.last?.body["model"] as? String, "llama3.2:latest")
+        use(.ollama)
+        _ = try await LLM.chat("hi")
+        XCTAssertEqual(StubServer.sent.last?.body["model"] as? String, "qwen2.5-coder:1.5b")
+    }
+    func testClaude() async throws {
+        use(.claude)
+        let path = "/v1/messages"
+        StubServer.replies[path] = (200, #"{"stop_reason": "end_turn", "content": [{"type": "thinking", "thinking": "x"}, {"type": "text", "text": "hello"}]}"#)
+        let out = try await LLM.claude("hi", system: "s", key: "k")
+        XCTAssertEqual(out, "hello")
+        let sent = try XCTUnwrap(StubServer.sent.last)
+        XCTAssertEqual(sent.request.value(forHTTPHeaderField: "x-api-key"), "k")
+        XCTAssertEqual(sent.body["model"] as? String, LLMProvider.claude.defaultModel)
+        XCTAssertEqual(sent.body["system"] as? String, "s")
+        StubServer.replies[path] = (200, #"{"stop_reason": "refusal", "content": []}"#)
+        await fails(.refused) { try await LLM.claude("hi", system: "s", key: "k") }
+        StubServer.replies[path] = (401, #"{"error": {"message": "no"}}"#)
+        await fails(.http(401, "no")) { try await LLM.claude("hi", system: "s", key: "k") }
+        await fails(.noKey("Claude")) { try await LLM.claude("hi", system: "s", key: "") }
+    }
+    func testCustom() async throws {
+        use(.custom, model: "m"); UserDefaults.standard.set("http://localhost:9/v1", forKey: "llmBaseURL")
+        let path = "/v1/chat/completions"
+        StubServer.replies[path] = (200, #"{"choices": [{"message": {"content": "hello"}}]}"#)
+        let out = try await LLM.chat("hi", context: "the file")
+        XCTAssertEqual(out, "hello")
+        let sent = try XCTUnwrap(StubServer.sent.last)
+        XCTAssertEqual(sent.body["model"] as? String, "m")
+        let messages = try XCTUnwrap(sent.body["messages"] as? [[String: String]])
+        XCTAssertEqual(messages.map { $0["role"] }, ["system", "user"])
+        XCTAssertEqual(messages.last?["content"], "hi")
+        XCTAssertTrue(messages.first?["content"]?.hasSuffix("the file") == true)
+        StubServer.replies[path] = (200, #"{"choices": [{"message": {"content": "UNKNOWN"}}]}"#)
+        await fails(.noAnswer) { try await LLM.chat("hi") }
+        StubServer.replies[path] = (500, #"{"error": {"message": "busy"}}"#)
+        await fails(.http(500, "busy")) { try await LLM.chat("hi") }
+    }
+}
+
 final class TextToolTests: XCTestCase {
     func testSortsLinesNaturally() { XCTAssertEqual(TextTool.sortLines.apply("b\na10\na2\n"), "a2\na10\nb\n") }
     func testRemovesDuplicatesKeepingOrder() { XCTAssertEqual(TextTool.uniqueLines.apply("x\ny\nx\nz\ny"), "x\ny\nz") }
