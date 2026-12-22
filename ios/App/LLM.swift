@@ -70,10 +70,10 @@ enum LLM {
     }
 
     /// Writes what belongs at the cursor (⌘↩). Ollama keeps its fill-in-the-middle model; every other
-    /// provider gets the text around the cursor and is asked for only the missing piece.
+    /// provider gets the text around the cursor and is asked for only the missing piece. Automatic picks as in `chat`.
     static func fill(prefix: String, suffix: String, ext: String) async throws -> String {
         switch provider {
-        case .automatic, .ollama: return try await Complete.fill(prefix: prefix, suffix: suffix)
+        case .automatic where !appleReady, .ollama: return try await Complete.fill(prefix: prefix, suffix: suffix)
         default:
             let ask = "Here is a .\(ext) file with the cursor marked <CURSOR>. Write only the text that belongs at the cursor: no explanation, no code fences, nothing that is already there.\n\n\(prefix.suffix(6000))<CURSOR>\(suffix.prefix(2000))"
             return try await chat(ask, system: "You complete text and code inside an editor. Reply with the inserted text only.")

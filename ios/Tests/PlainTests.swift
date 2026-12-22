@@ -289,6 +289,22 @@ final class LLMTests: XCTestCase {
         StubServer.replies[path] = (500, #"{"error": {"message": "busy"}}"#)
         await fails(.http(500, "busy")) { try await LLM.chat("hi") }
     }
+    func testFillAsksThePickedModel() async throws {
+        StubServer.replies = ["/api/tags": (200, #"{"models": [{"name": "qwen2.5-coder:1.5b-base"}]}"#),
+                              "/api/generate": (200, #"{"response": "a + b"}"#),
+                              "/v1/chat/completions": (200, #"{"choices": [{"message": {"content": "a - b"}}]}"#)]
+        use(.ollama)
+        let ollama = try await LLM.fill(prefix: "x", suffix: "y", ext: "swift")
+        XCTAssertEqual(ollama, "a + b")
+        use(.custom, model: "m"); UserDefaults.standard.set("http://localhost:9/v1", forKey: "llmBaseURL")
+        let custom = try await LLM.fill(prefix: "x", suffix: "y", ext: "swift")
+        XCTAssertEqual(custom, "a - b")
+        let messages = try XCTUnwrap(StubServer.sent.last?.body["messages"] as? [[String: String]])
+        XCTAssertTrue(messages.last?["content"]?.hasSuffix("x<CURSOR>y") == true)
+        use(.automatic); StubServer.sent = []
+        _ = try? await LLM.fill(prefix: "x", suffix: "y", ext: "swift")
+        XCTAssertEqual(StubServer.sent.isEmpty, LLM.appleReady, "Automatic asks Ollama only when Apple Intelligence is off")
+    }
 }
 
 final class TextToolTests: XCTestCase {
