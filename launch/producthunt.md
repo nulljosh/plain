@@ -21,11 +21,20 @@ So I built Plain around one idea: a text file is just a string, and the OS alrea
 
 There's also a small command line tool that shares the same counting logic as the app, so `plain stat` works from a terminal without duplicating anything.
 
-No line numbers yet, no syntax highlighting beyond light regex colouring for code and Markdown, no multiple encodings. Those need dropping straight to NSTextView, which is the exact shortcut the whole project is built to avoid. They'll come when a real file needs them.
+Since the first version it has gained line numbers on iPhone and iPad, an outline, a Markdown preview and more text encodings. A file saves back in the encoding it opened with.
 
 On the Mac, press ⌘↩ in a code file and a model running on your own machine through Ollama fills in at the cursor. No Ollama, nothing happens.
 
 Plain is free on the Mac App Store and on the web.
+
+## Gallery, in order
+1. `screenshots/mac-cmdk-done.png`: a function written in place with ⌘K on the Mac
+2. `screenshots/mac-ai.png`: the AI sidebar on the Mac
+3. `screenshots/iphone-cmdk.png`: the same file on iPhone, with line numbers
+4. `screenshots/appstore/iphone-6.5/05-code-outline.png`: the outline on iPhone
+5. `screenshots/appstore/ipad-12.9/05-code-line-numbers.png`: code on iPad
+
+Skip the "Launch Notes" shots in `screenshots/appstore/`: their sample text shows the old name.
 
 ## Pricing line
 Free.
