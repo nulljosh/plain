@@ -334,16 +334,30 @@ final class LLMTests: XCTestCase {
                               "/api/generate": (200, #"{"response": "a + b"}"#),
                               "/v1/chat/completions": (200, #"{"choices": [{"message": {"content": "a - b"}}]}"#)]
         use(.ollama)
-        let ollama = try await LLM.fill(prefix: "x", suffix: "y", ext: "swift")
-        XCTAssertEqual(ollama, "a + b")
+        let local = try await LLM.fill(prefix: "return ", suffix: "\n}", ext: "swift")
+        XCTAssertEqual(local, "a + b")
+        XCTAssertEqual(StubServer.sent.last?.body["prompt"] as? String, "<|fim_prefix|>return <|fim_suffix|>\n}<|fim_middle|>")
         use(.custom, model: "m"); UserDefaults.standard.set("http://localhost:9/v1", forKey: "llmBaseURL")
-        let custom = try await LLM.fill(prefix: "x", suffix: "y", ext: "swift")
+        let custom = try await LLM.fill(prefix: "return ", suffix: "\n}", ext: "swift")
         XCTAssertEqual(custom, "a - b")
         let messages = try XCTUnwrap(StubServer.sent.last?.body["messages"] as? [[String: String]])
-        XCTAssertTrue(messages.last?["content"]?.hasSuffix("x<CURSOR>y") == true)
-        use(.automatic); StubServer.sent = []
-        _ = try? await LLM.fill(prefix: "x", suffix: "y", ext: "swift")
-        XCTAssertEqual(StubServer.sent.isEmpty, LLM.appleReady, "Automatic asks Ollama only when Apple Intelligence is off")
+        XCTAssertTrue(messages.last?["content"]?.hasSuffix("return <CURSOR>\n}") == true)
+        // Automatic: Apple Intelligence when it's on (no request leaves), otherwise Ollama
+        StubServer.sent = []; use(.automatic)
+        _ = try? await LLM.fill(prefix: "return ", suffix: "\n}", ext: "swift")
+        XCTAssertEqual(StubServer.sent.last?.request.url?.path, LLM.appleReady ? nil : "/api/generate")
+    }
+
+    func testFillAsksOtherProvidersForTheMissingPiece() async throws {
+        use(.apple)
+        if !LLM.appleReady { await fails(.unavailable) { try await LLM.fill(prefix: "a = ", suffix: "", ext: "py") } }
+        use(.custom, model: "m"); UserDefaults.standard.set("http://localhost:9/v1", forKey: "llmBaseURL")
+        StubServer.replies["/v1/chat/completions"] = (200, #"{"choices": [{"message": {"content": "1"}}]}"#)
+        let out = try await LLM.fill(prefix: "a = ", suffix: "\n", ext: "py")
+        XCTAssertEqual(out, "1")
+        let sent = try XCTUnwrap(StubServer.sent.last)
+        let messages = try XCTUnwrap(sent.body["messages"] as? [[String: String]])
+        XCTAssertTrue(messages.last?["content"]?.contains("<CURSOR>") == true)
     }
 }
 
