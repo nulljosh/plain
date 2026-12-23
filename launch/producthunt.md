@@ -26,9 +26,20 @@ So I built Plain around one idea: a text file is just a string, and the OS alrea
 
 There's also a small command line tool that shares the same counting logic as the app, so `plain stat` works from a terminal without duplicating anything.
 
+Since the first version it has gained line numbers on iPhone and iPad, an outline, a Markdown preview and more text encodings. A file saves back in the encoding it opened with.
+
 The AI is whichever one you pick: Claude, Ollama, Apple Intelligence or any OpenAI-style server. ⌘K rewrites the line or selection in place, ⇧⌘K opens a sidebar for the whole file, and ⌘↩ writes at the cursor. Keys stay in the Keychain.
 
 Plain is free on the App Store for Mac, iPhone and iPad.
+
+## Gallery, in order
+1. `screenshots/mac-cmdk-done.png`: a function written in place with ⌘K on the Mac
+2. `screenshots/mac-ai.png`: the AI sidebar on the Mac
+3. `screenshots/iphone-cmdk.png`: the same file on iPhone, with line numbers
+4. `screenshots/appstore/iphone-6.5/05-code-outline.png`: the outline on iPhone
+5. `screenshots/appstore/ipad-12.9/05-code-line-numbers.png`: code on iPad
+
+Skip the "Launch Notes" shots in `screenshots/appstore/`: their sample text shows the old name.
 
 ## Pricing line
 Free.
