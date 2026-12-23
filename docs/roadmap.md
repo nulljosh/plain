@@ -4,7 +4,7 @@ Native, no web view, opens instantly, plain files on disk, your model or none. E
 minor release: built on Mac and iOS where it applies, tested, QA'd in the cloud (GitHub Actions), tagged and pushed.
 
 ## Now
-- 3.3.0 is live on iPhone and Mac (approved 2026-12-02).
+- 3.3.0 is live on iPhone and Mac (approved 2026-12-02). App Store Connect, read 2026-12-22: 3.4.0 is not sent to Apple yet on iPhone.
 - 3.4 is done and pushed. The loop toward 4.0 is paused until Joshua says go. Nothing goes to App Review without his yes, and the next version needs a new store name.
 
 ## 3.x: the editor, finished
