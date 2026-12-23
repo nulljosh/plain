@@ -15,13 +15,13 @@ Open a file, type, save. That's the whole app. Plain reads and writes text, Mark
 - Developer Tools
 
 ## First comment (maker story)
-Text editors used to be a solved problem. Now they're a div soup, a browser in a trench coat, or a subscription. I wanted something closer to Sublime Text: open a file, type, save, and get out of the way.
+Text editors used to be a solved problem. Now they're slow web pages in disguise, or a subscription. I wanted something closer to Sublime Text: open a file, type, save, and get out of the way.
 
-So I built Plain around one idea: a text file is just a string, and the OS already knows how to handle strings better than any app I could write. SwiftUI's DocumentGroup gives me open, save, autosave, rename, Open Recent and iCloud versioning for free. TextEditor gives me undo, redo, selection, find, dictation and VoiceOver, because under the hood it's the same NSTextView and UITextView every native app uses. I added exactly three things on top: a monospaced toggle, a font size stepper, and a status line with counts. That's it.
+So I built Plain around one idea: a text file is just text, and the system already handles text better than any app I could write. Apple's document tools give me open, save, autosave, rename, Open Recent and iCloud versions for free. The standard text box gives me undo, redo, selection, find, dictation and VoiceOver, because it's the same text box every native app uses. I added exactly three things on top: a monospaced toggle, a font size stepper, and a status line with counts. That's it.
 
 There's also a small command line tool that shares the same counting logic as the app, so `plain stat` works from a terminal without duplicating anything.
 
-Since the first version it has gained line numbers on iPhone and iPad, an outline, a Markdown preview and more text encodings. A file saves back in the encoding it opened with.
+Since the first version it has gained line numbers on iPhone and iPad, an outline, a Markdown preview and support for more kinds of text files. A file saves back in the same format it opened in.
 
 On the Mac, press ⌘↩ in a code file and a model running on your own machine through Ollama fills in at the cursor. No Ollama, nothing happens.
 
