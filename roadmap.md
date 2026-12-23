@@ -4,7 +4,7 @@ Notes from Joshua land here. The versioned plan is `docs/roadmap.md`.
 
 ## Open
 - [ ] App Store name: the listing still says Plaintxt, the old name. "Plain" is taken, so pick a new store name for the next version.
-- [ ] Product Hunt: new screenshots and the new name.
+- [ ] Product Hunt: the draft in `launch/producthunt.md` is up to date. Left: a new 1270x760 lead image, and updating the page itself.
 - [ ] New App Store screenshots.
 - [ ] Test Apple Intelligence and every other model.
 
