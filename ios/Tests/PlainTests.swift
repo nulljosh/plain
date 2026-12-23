@@ -289,6 +289,24 @@ final class LLMTests: XCTestCase {
         StubServer.replies[path] = (500, #"{"error": {"message": "busy"}}"#)
         await fails(.http(500, "busy")) { try await LLM.chat("hi") }
     }
+    func testFillAtTheCursor() async throws {
+        StubServer.replies = ["/api/tags": (200, #"{"models": [{"name": "llama3.2:latest"}, {"name": "qwen2.5-coder:1.5b-base"}]}"#),
+                              "/api/generate": (200, #"{"response": "a + b"}"#),
+                              "/v1/chat/completions": (200, #"{"choices": [{"message": {"content": "a - b"}}]}"#)]
+        for p in [LLMProvider.automatic, .ollama] {   // both use Ollama's fill-in-the-middle model
+            use(p, model: "llama3.2")
+            let out = try await LLM.fill(prefix: "return ", suffix: "\n}", ext: "swift")
+            XCTAssertEqual(out, "a + b")
+            XCTAssertEqual(StubServer.sent.last?.body["model"] as? String, "qwen2.5-coder:1.5b-base")
+            XCTAssertEqual(StubServer.sent.last?.body["prompt"] as? String, "<|fim_prefix|>return <|fim_suffix|>\n}<|fim_middle|>")
+        }
+        use(.custom, model: "m"); UserDefaults.standard.set("http://localhost:9/v1", forKey: "llmBaseURL")
+        let out = try await LLM.fill(prefix: "return ", suffix: "\n}", ext: "swift")
+        XCTAssertEqual(out, "a - b")
+        let messages = try XCTUnwrap(StubServer.sent.last?.body["messages"] as? [[String: String]])
+        XCTAssertTrue(messages.last?["content"]?.hasSuffix("return <CURSOR>\n}") == true)
+        XCTAssertTrue(messages.last?["content"]?.contains(".swift file") == true)
+    }
 }
 
 final class TextToolTests: XCTestCase {
