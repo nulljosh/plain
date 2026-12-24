@@ -20,13 +20,13 @@ Open a file, type, save. Plain edits text, Markdown and code in place on Mac, iP
 - Developer Tools
 
 ## First comment (maker story)
-Text editors used to be a solved problem. Now they're a div soup, a browser in a trench coat, or a subscription. I wanted something closer to Sublime Text: open a file, type, save, and get out of the way.
+Text editors used to be a solved problem. Now they're slow web pages in disguise, or a subscription. I wanted something closer to Sublime Text: open a file, type, save, and get out of the way.
 
-So I built Plain around one idea: a text file is just a string, and the OS already knows how to handle strings better than any app I could write. SwiftUI's DocumentGroup gives me open, save, autosave, rename, Open Recent and iCloud versioning for free. The editor is the system's own text view, NSTextView on the Mac and UITextView on iPhone and iPad, so undo, redo, selection, dictation and VoiceOver come with it. On top I added line numbers, an outline, Markdown preview, themes and, on the Mac, a folder tree with quick open and find in folder.
+So I built Plain around one idea: a text file is just text, and the system already handles text better than any app I could write. Apple's document tools give me open, save, autosave, rename, Open Recent and iCloud versions for free. The editor is the system's own text box, so undo, redo, selection, dictation and VoiceOver come with it. On top I added line numbers, an outline, a Markdown preview, themes and, on the Mac, a folder tree with quick open and find in folder.
 
 There's also a small command line tool that shares the same counting logic as the app, so `plain stat` works from a terminal without duplicating anything.
 
-Since the first version it has gained line numbers on iPhone and iPad, an outline, a Markdown preview and more text encodings. A file saves back in the encoding it opened with.
+Since the first version it has gained line numbers on iPhone and iPad, an outline, a Markdown preview and support for more kinds of text files. A file saves back in the same format it opened in.
 
 The AI is whichever one you pick: Claude, Ollama, Apple Intelligence or any OpenAI-style server. ⌘K rewrites the line or selection in place, ⇧⌘K opens a sidebar for the whole file, and ⌘↩ writes at the cursor. Keys stay in the Keychain.
 
