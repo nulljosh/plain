@@ -33,7 +33,7 @@ swiftc -O -o plain ios/App/Stats.swift cli/main.swift
 - Never add an editor layer. If a feature needs `NSTextView`/`UITextView`, wrap via `NSViewRepresentable`/`UIViewRepresentable`, keep `TextDocument` untouched.
 - Monospace only inside the editor, and only when the user toggles it. Chrome stays system sans.
 - Formatting is macOS only (Process API unavailable on iOS). Falls back gracefully on missing tools; save never fails.
-- The app is called Plain. "Plaintxt" is the old name: never write it in copy, docs or posts. The App Store listing (ASC 6809841903) still shows it because "Plain" was taken there; the next version needs a new store name.
+- The app is called Plain. "Plaintxt" is the old name: never write it in copy, docs or posts. The App Store listing (ASC 6809841903) is "Plain Writer" because "Plain" was taken there.
 - The landing follows Joshua Tree's layout in Plain's own blue and greys. Keep the copy short and literal.
 
 ## The loop

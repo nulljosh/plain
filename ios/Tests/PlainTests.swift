@@ -256,6 +256,46 @@ final class LLMTests: XCTestCase {
         _ = try await LLM.chat("hi")
         XCTAssertEqual(StubServer.sent.last?.body["model"] as? String, "qwen2.5-coder:1.5b")
     }
+    func testOllamaSaysWhatWentWrong() async {
+        use(.ollama)
+        let ready = #"{"models": [{"name": "llama3.2:latest"}]}"#
+        let cases: [(tags: String, status: Int, chat: String, want: String)] = [
+            (#"{"models": []}"#, 200, "{}", "ollama pull qwen2.5-coder:1.5b"),
+            (ready, 404, "{}", "Model not found"),
+            (ready, 500, "{}", "Ollama returned 500"),
+            (ready, 200, "oops", "not JSON"),
+            (ready, 200, #"{"message": {"content": " "}}"#, "Nothing to add here"),
+        ]
+        for c in cases {
+            StubServer.replies = ["/api/tags": (200, c.tags), "/api/chat": (c.status, c.chat)]
+            do { _ = try await LLM.chat("hi"); XCTFail("should throw: \(c.want)") }
+            catch { XCTAssertTrue(error.localizedDescription.contains(c.want), "\(c.want), got \(error.localizedDescription)") }
+        }
+        StubServer.replies = [:]
+        do { _ = try await LLM.chat("hi"); XCTFail("should throw when offline") }
+        catch { XCTAssertEqual(error.localizedDescription, CompleteError.offline.localizedDescription) }
+    }
+    func testEveryClaudeModelIsSentAsPicked() async throws {
+        StubServer.replies["/v1/messages"] = (200, #"{"stop_reason": "end_turn", "content": [{"type": "text", "text": "hello"}]}"#)
+        let models = [("claude-opus-5-5", true), ("claude-sonnet-5-5", true), ("claude-fable-5-2", true),
+                      ("claude-fable-5-1", true), ("claude-opus-5", true), ("some-other-model", false)]
+        for (model, fallsBack) in models {
+            use(.claude, model: model)
+            let out = try await LLM.claude("hi", system: "s", key: "k")
+            XCTAssertEqual(out, "hello", model)
+            let sent = try XCTUnwrap(StubServer.sent.last)
+            XCTAssertEqual(sent.body["model"] as? String, model)
+            XCTAssertEqual(sent.body["fallbacks"] != nil, fallsBack, model)
+            XCTAssertEqual(sent.request.value(forHTTPHeaderField: "anthropic-beta") != nil, fallsBack, model)
+        }
+    }
+    func testRepliesInTheWrongShape() async {
+        StubServer.replies = ["/v1/messages": (200, "{}"), "/v1/chat/completions": (200, "{}")]
+        use(.claude)
+        await fails(.badReply) { try await LLM.claude("hi", system: "s", key: "k") }
+        use(.custom, model: "m"); UserDefaults.standard.set("http://localhost:9/v1", forKey: "llmBaseURL")
+        await fails(.badReply) { try await LLM.chat("hi") }
+    }
     func testClaude() async throws {
         use(.claude)
         let path = "/v1/messages"
@@ -294,16 +334,30 @@ final class LLMTests: XCTestCase {
                               "/api/generate": (200, #"{"response": "a + b"}"#),
                               "/v1/chat/completions": (200, #"{"choices": [{"message": {"content": "a - b"}}]}"#)]
         use(.ollama)
-        let ollama = try await LLM.fill(prefix: "x", suffix: "y", ext: "swift")
-        XCTAssertEqual(ollama, "a + b")
+        let local = try await LLM.fill(prefix: "return ", suffix: "\n}", ext: "swift")
+        XCTAssertEqual(local, "a + b")
+        XCTAssertEqual(StubServer.sent.last?.body["prompt"] as? String, "<|fim_prefix|>return <|fim_suffix|>\n}<|fim_middle|>")
         use(.custom, model: "m"); UserDefaults.standard.set("http://localhost:9/v1", forKey: "llmBaseURL")
-        let custom = try await LLM.fill(prefix: "x", suffix: "y", ext: "swift")
+        let custom = try await LLM.fill(prefix: "return ", suffix: "\n}", ext: "swift")
         XCTAssertEqual(custom, "a - b")
         let messages = try XCTUnwrap(StubServer.sent.last?.body["messages"] as? [[String: String]])
-        XCTAssertTrue(messages.last?["content"]?.hasSuffix("x<CURSOR>y") == true)
-        use(.automatic); StubServer.sent = []
-        _ = try? await LLM.fill(prefix: "x", suffix: "y", ext: "swift")
-        XCTAssertEqual(StubServer.sent.isEmpty, LLM.appleReady, "Automatic asks Ollama only when Apple Intelligence is off")
+        XCTAssertTrue(messages.last?["content"]?.hasSuffix("return <CURSOR>\n}") == true)
+        // Automatic: Apple Intelligence when it's on (no request leaves), otherwise Ollama
+        StubServer.sent = []; use(.automatic)
+        _ = try? await LLM.fill(prefix: "return ", suffix: "\n}", ext: "swift")
+        XCTAssertEqual(StubServer.sent.last?.request.url?.path, LLM.appleReady ? nil : "/api/generate")
+    }
+
+    func testFillAsksOtherProvidersForTheMissingPiece() async throws {
+        use(.apple)
+        if !LLM.appleReady { await fails(.unavailable) { try await LLM.fill(prefix: "a = ", suffix: "", ext: "py") } }
+        use(.custom, model: "m"); UserDefaults.standard.set("http://localhost:9/v1", forKey: "llmBaseURL")
+        StubServer.replies["/v1/chat/completions"] = (200, #"{"choices": [{"message": {"content": "1"}}]}"#)
+        let out = try await LLM.fill(prefix: "a = ", suffix: "\n", ext: "py")
+        XCTAssertEqual(out, "1")
+        let sent = try XCTUnwrap(StubServer.sent.last)
+        let messages = try XCTUnwrap(sent.body["messages"] as? [[String: String]])
+        XCTAssertTrue(messages.last?["content"]?.contains("<CURSOR>") == true)
     }
 }
 

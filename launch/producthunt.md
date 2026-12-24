@@ -3,11 +3,16 @@
 ## Name
 Plain
 
-## Tagline (56 chars)
-A text editor that writes no editor code
+## Tagline (40 chars)
+A plain text editor with the AI you pick
 
 ## Description (247 chars)
-Open a file, type, save. That's the whole app. Plain reads and writes text, Markdown and code files in place on the Mac, with line, word and character counts and light syntax colouring. No account, no tracking.
+Open a file, type, save. Plain edits text, Markdown and code in place on Mac, iPhone and iPad, with line numbers and light syntax colouring. Bring your own AI: Claude, Ollama, Apple Intelligence or any OpenAI-style server. No account, no tracking.
+
+## Gallery (in this order)
+1. `screenshots/mac-cmdk-done.png`: a function written in place with ⌘K
+2. `screenshots/mac-ai.png`: the AI sidebar
+3. `screenshots/iphone-cmdk.png`: the same file on iPhone
 
 ## Topics
 - Productivity
@@ -17,15 +22,15 @@ Open a file, type, save. That's the whole app. Plain reads and writes text, Mark
 ## First comment (maker story)
 Text editors used to be a solved problem. Now they're slow web pages in disguise, or a subscription. I wanted something closer to Sublime Text: open a file, type, save, and get out of the way.
 
-So I built Plain around one idea: a text file is just text, and the system already handles text better than any app I could write. Apple's document tools give me open, save, autosave, rename, Open Recent and iCloud versions for free. The standard text box gives me undo, redo, selection, find, dictation and VoiceOver, because it's the same text box every native app uses. I added exactly three things on top: a monospaced toggle, a font size stepper, and a status line with counts. That's it.
+So I built Plain around one idea: a text file is just text, and the system already handles text better than any app I could write. Apple's document tools give me open, save, autosave, rename, Open Recent and iCloud versions for free. The editor is the system's own text box, so undo, redo, selection, dictation and VoiceOver come with it. On top I added line numbers, an outline, a Markdown preview, themes and, on the Mac, a folder tree with quick open and find in folder.
 
 There's also a small command line tool that shares the same counting logic as the app, so `plain stat` works from a terminal without duplicating anything.
 
 Since the first version it has gained line numbers on iPhone and iPad, an outline, a Markdown preview and support for more kinds of text files. A file saves back in the same format it opened in.
 
-On the Mac, press ⌘↩ in a code file and a model running on your own machine through Ollama fills in at the cursor. No Ollama, nothing happens.
+The AI is whichever one you pick: Claude, Ollama, Apple Intelligence or any OpenAI-style server. ⌘K rewrites the line or selection in place, ⇧⌘K opens a sidebar for the whole file, and ⌘↩ writes at the cursor. Keys stay in the Keychain.
 
-Plain is free on the Mac App Store and on the web.
+Plain is free on the App Store for Mac, iPhone and iPad.
 
 ## Gallery, in order
 1. `screenshots/mac-cmdk-done.png`: a function written in place with ⌘K on the Mac
