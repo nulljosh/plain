@@ -46,7 +46,29 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         DEVELOPMENT_TEAM: QMM486NPYC
 
+  # App Store screenshots, run by tools/appstore-shots.sh. Not part of the Plain scheme.
+  PlainShots:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Shots
+    dependencies:
+      - target: Plain
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nulljosh.plain.shots
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+
 schemes:
+  Shots:
+    build:
+      targets:
+        Plain: [test]
+        PlainShots: [test]
+    test:
+      targets:
+        - PlainShots
   Plain:
     build:
       targets:
