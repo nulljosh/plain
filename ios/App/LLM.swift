@@ -49,6 +49,9 @@ enum LLMError: LocalizedError {
 enum LLM {
     static let system = "You help with the file open in a plain text editor. Answer briefly and plainly."
 
+    /// Claude models that get the server-side fallback. The tests check this list.
+    static let claudeFallback = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1", "claude-opus-5"]
+
     private static var d: UserDefaults { .standard }
     static var provider: LLMProvider { LLMProvider(rawValue: d.string(forKey: "llmProvider") ?? "") ?? .automatic }
     static var model: String { (d.string(forKey: "llmModel")).flatMap { $0.isEmpty ? nil : $0 } ?? provider.defaultModel }
@@ -121,7 +124,7 @@ enum LLM {
         r.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
         var body: [String: Any] = ["model": model, "max_tokens": 16000, "system": system,
                                    "messages": [["role": "user", "content": user]]]
-        if ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1", "claude-opus-5"].contains(model) {
+        if claudeFallback.contains(model) {
             r.setValue("server-side-fallback-2026-07-01", forHTTPHeaderField: "anthropic-beta")
             body["fallbacks"] = "default"
         }

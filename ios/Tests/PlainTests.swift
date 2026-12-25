@@ -174,6 +174,13 @@ final class CompleteTests: XCTestCase {
         XCTAssertEqual(Complete.pick(["llama3.2:latest"], wanted: "llama3.2", chat: true), "llama3.2:latest")
         XCTAssertNil(Complete.pick([base, "nomic-embed-text"], wanted: "x", chat: true))
     }
+    func testEveryProviderIsListed() {
+        XCTAssertEqual(LLMProvider.allCases.map(\.rawValue), ["automatic", "apple", "ollama", "claude", "custom"])
+        for p in LLMProvider.allCases { XCTAssertFalse(p.title.isEmpty, p.rawValue) }
+    }
+    func testFallbackListIsTheClaudeModelsWeTest() {
+        XCTAssertEqual(Set(LLM.claudeFallback), ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1", "claude-opus-5"])
+    }
     func testMessages() {
         XCTAssertTrue(CompleteError.noModel("m").localizedDescription.contains("ollama pull m"))
         XCTAssertTrue(CompleteError.badStatus(404).localizedDescription.contains("ollama pull"))
