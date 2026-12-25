@@ -1,0 +1,23 @@
+# Takes the ten App Store pictures on a cloud Mac and keeps them as an artifact. Nothing goes to the App Store.
+name: Store shots
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['ios/Shots/**', 'tools/appstore-shots.sh', '.github/workflows/store-shots.yml']
+permissions:
+  contents: read
+concurrency:
+  group: store-shots-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shots:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      - run: brew install xcodegen
+      - run: bash tools/appstore-shots.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: store-shots, path: screenshots/appstore, if-no-files-found: error }
