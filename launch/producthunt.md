@@ -9,11 +9,6 @@ A plain text editor with the AI you pick
 ## Description (247 chars)
 Open a file, type, save. Plain edits text, Markdown and code in place on Mac, iPhone and iPad, with line numbers and light syntax colouring. Bring your own AI: Claude, Ollama, Apple Intelligence or any OpenAI-style server. No account, no tracking.
 
-## Gallery (in this order)
-1. `screenshots/mac-cmdk-done.png`: a function written in place with ⌘K
-2. `screenshots/mac-ai.png`: the AI sidebar
-3. `screenshots/iphone-cmdk.png`: the same file on iPhone
-
 ## Topics
 - Productivity
 - Mac
