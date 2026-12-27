@@ -33,13 +33,23 @@ final class ShotTests: XCTestCase {
         try shot(isPad ? "04-code-outline" : "05-code-outline")
     }
 
-    /// The sample goes in Plain's own Documents, which the script finds: an app can't read a file in this test's folder.
+    /// Plain's own Documents: an app can't read a file in this test's folder. Every install of the app gets a new folder,
+    /// and the test installs it again, so this is asked once Plain is running and never before.
+    private func documents() throws -> URL {
+        let all = URL(fileURLWithPath: try XCTUnwrap(ProcessInfo.processInfo.environment["APPS_DIR"], "run tools/appstore-shots.sh"))
+        let ours = try FileManager.default.contentsOfDirectory(at: all, includingPropertiesForKeys: nil).first {
+            NSDictionary(contentsOf: $0.appendingPathComponent(".com.apple.mobile_container_manager.metadata.plist"))?["MCMMetadataIdentifier"] as? String == "com.nulljosh.plain"
+        }
+        let docs = try XCTUnwrap(ours, "Plain has no folder in \(all.path)").appendingPathComponent("Documents")
+        try FileManager.default.createDirectory(at: docs, withIntermediateDirectories: true)
+        return docs
+    }
+
     private func open(_ name: String, _ text: String) throws {
-        let docs = try XCTUnwrap(ProcessInfo.processInfo.environment["DOCS_DIR"], "run tools/appstore-shots.sh")
-        let file = URL(fileURLWithPath: docs).appendingPathComponent(name)
-        try text.write(to: file, atomically: true, encoding: .utf8)
         app.launchArguments = ["-hasSeenWelcome", "YES"]
         app.launch()
+        let file = try documents().appendingPathComponent(name)
+        try text.write(to: file, atomically: true, encoding: .utf8)
         app.open(file)
         skipIntro()
         let editor = app.textViews["editor"]

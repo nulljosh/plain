@@ -10,7 +10,7 @@ trap 'if [ -n "$id" ]; then xcrun simctl delete "$id" || true; fi; rm -rf "$tmp"
 
 # take <folder> <simulator> <width> <height>: the old shots are replaced only when all five new ones are the right size.
 take() {
-  local out="$tmp/$1" f docs
+  local out="$tmp/$1" f apps
   mkdir -p "$out"
   id=$(xcrun simctl create "Plain shots" "$2")
   xcrun simctl bootstatus "$id" -b
@@ -19,11 +19,9 @@ take() {
   local build=(-project ios/Plain.xcodeproj -scheme Shots -destination "id=$id" -derivedDataPath "$tmp/dd"
     CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- PROVISIONING_PROFILE_SPECIFIER=)
   xcodebuild build-for-testing -quiet "${build[@]}"
-  # Installed first, so the test can put its sample files in the app's own Documents.
-  xcrun simctl install "$id" "$(find "$tmp/dd/Build/Products" -maxdepth 2 -name Plain.app | head -1)"
-  docs="$(xcrun simctl get_app_container "$id" com.nulljosh.plain data)/Documents"
-  mkdir -p "$docs"
-  if ! TEST_RUNNER_DOCS_DIR="$docs" TEST_RUNNER_SHOTS_DIR="$out" xcodebuild test-without-building "${build[@]}" > "$out/test.log" 2>&1; then
+  # Where this simulator keeps every app's own files. The test finds Plain's in there and puts its samples in it.
+  apps="$HOME/Library/Developer/CoreSimulator/Devices/$id/data/Containers/Data/Application"
+  if ! TEST_RUNNER_APPS_DIR="$apps" TEST_RUNNER_SHOTS_DIR="$out" xcodebuild test-without-building "${build[@]}" > "$out/test.log" 2>&1; then
     tail -40 "$out/test.log"
     mkdir -p failed && cp -R "$out" failed/   # what was on screen, for the cloud Mac's artifact
     exit 1
