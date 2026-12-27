@@ -33,14 +33,25 @@ final class ShotTests: XCTestCase {
         try shot(isPad ? "04-code-outline" : "05-code-outline")
     }
 
+    /// The sample goes in Plain's own Documents, which the script finds: an app can't read a file in this test's folder.
     private func open(_ name: String, _ text: String) throws {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        let docs = try XCTUnwrap(ProcessInfo.processInfo.environment["DOCS_DIR"], "run tools/appstore-shots.sh")
+        let file = URL(fileURLWithPath: docs).appendingPathComponent(name)
         try text.write(to: file, atomically: true, encoding: .utf8)
         app.launchArguments = ["-hasSeenWelcome", "YES"]
         app.launch()
         app.open(file)
         skipIntro()
-        XCTAssertTrue(app.textViews["editor"].waitForExistence(timeout: 30), "\(name) did not open")
+        let editor = app.textViews["editor"]
+        if !editor.waitForExistence(timeout: 20) {   // still in the file browser: pick it there, as a person would
+            let stem = (name as NSString).deletingPathExtension
+            let cell = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", stem)).firstMatch
+            if cell.waitForExistence(timeout: 10) { cell.tap(); skipIntro() }
+        }
+        if !editor.waitForExistence(timeout: 20) {
+            try shot("failed-" + (name as NSString).deletingPathExtension)
+            XCTFail("\(name) did not open. On screen: \(app.debugDescription.prefix(3000))")
+        }
     }
 
     /// The app's welcome, or the system keyboard's first-use tip.
