@@ -51,9 +51,11 @@ final class ShotTests: XCTestCase {
         let file = try documents().appendingPathComponent(name)
         try text.write(to: file, atomically: true, encoding: .utf8)
         app.open(file)
+        // On a slow cloud simulator opening a file can leave the Home screen up for a while: wait for Plain itself.
+        if !app.wait(for: .runningForeground, timeout: 60) { app.activate() }
         skipIntro()
         let editor = app.textViews["editor"]
-        if !editor.waitForExistence(timeout: 20) {   // still in the file browser: pick it there, as a person would
+        if !editor.waitForExistence(timeout: 60) {   // still in the file browser: pick it there, as a person would
             let stem = (name as NSString).deletingPathExtension
             let cell = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", stem)).firstMatch
             if cell.waitForExistence(timeout: 10) { cell.tap(); skipIntro() }
