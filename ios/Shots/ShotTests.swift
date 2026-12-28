@@ -55,6 +55,13 @@ final class ShotTests: XCTestCase {
         if !app.wait(for: .runningForeground, timeout: 60) { app.activate() }
         skipIntro()
         let editor = app.textViews["editor"]
+        // A slow simulator can drop to the Home screen instead of opening the file: ask once more.
+        if !editor.waitForExistence(timeout: 30), app.state != .runningForeground {
+            app.launch()
+            app.open(file)
+            _ = app.wait(for: .runningForeground, timeout: 60)
+            skipIntro()
+        }
         if !editor.waitForExistence(timeout: 60) {   // still in the file browser: pick it there, as a person would
             let stem = (name as NSString).deletingPathExtension
             let cell = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", stem)).firstMatch
