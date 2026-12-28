@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   shots:
-    runs-on: macos-26
+    runs-on: macos-26-intel   # Intel: on 2026-12-28 this job waited 90 minutes for an Apple silicon Mac three times and was cancelled unstarted
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
