@@ -24,6 +24,11 @@ take() {
   if ! TEST_RUNNER_APPS_DIR="$apps" TEST_RUNNER_SHOTS_DIR="$out" xcodebuild test-without-building "${build[@]}" > "$out/test.log" 2>&1; then
     tail -40 "$out/test.log"
     mkdir -p failed && cp -R "$out" failed/   # what was on screen, for the cloud Mac's artifact
+    for f in "$HOME/Library/Logs/DiagnosticReports/"Plain-*.ips; do   # why Plain crashed, if it did
+      [ -f "$f" ] || continue
+      cp "$f" failed/
+      head -n 150 "$f"
+    done
     exit 1
   fi
   xcrun simctl delete "$id"; id=
