@@ -15,6 +15,21 @@ settings:
     CURRENT_PROJECT_VERSION: "202612010211"
 
 targets:
+  WatchTour:
+    type: bundle.ui-testing
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources: [../watch-tour]
+    dependencies:
+      - target: PlainWatch
+    settings:
+      base:
+        SWIFT_VERSION: "5.9"
+        PRODUCT_BUNDLE_IDENTIFIER: com.jaybulb.watchtour.plain
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: PlainWatch
+    scheme:
+      testTargets: [WatchTour]
   # The watch app, inside the iPhone app.
   PlainWatch:
     type: application
