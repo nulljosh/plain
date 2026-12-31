@@ -260,6 +260,7 @@ struct EditorView: View {
                 Toggle(isOn: $showInvisibles) { Label("Invisibles", systemImage: "paragraphsign") }
                 Button { lineInput = ""; goingToLine = true } label: { Label("Go to Line", systemImage: "arrow.right.to.line") }
                 Button { outlining = true } label: { Label("Outline", systemImage: "list.bullet.indent") }
+                Button { WatchNotes.send(document.text, name: fileURL?.lastPathComponent ?? "Untitled") } label: { Label("Send to Apple Watch", systemImage: "applewatch") }
                 Toggle(isOn: $previewing) { Label("Markdown Preview", systemImage: "doc.richtext") }
                 Picker(selection: $tabWidth.kept(as: "tabWidth")) {
                     ForEach([2.0, 4.0, 8.0], id: \.self) { Text("\(Int($0)) Spaces").tag($0) }
