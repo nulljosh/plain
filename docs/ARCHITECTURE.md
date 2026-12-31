@@ -70,5 +70,6 @@ Build: `swiftc -O -o plain ios/App/Stats.swift cli/*.swift`
 | Path | What it does |
 |---|---|
 | `tools/deploy.sh` | Copies tokens, icon and screenshots in, deploys the site with wrangler. |
+| `tools/appstore-shots.sh` | Takes the App Store screenshots on an iPhone and an iPad simulator with `ios/Shots/`. Uploads nothing. |
 | `tools/ide-demo.py` | Regenerates `landing/ide-files.js`. Run after changing README or Stats. |
 | `brand/` | `Plain.icon` (Icon Composer source), `icon.svg`, `tokens.css`, `BRAND.md`. |

@@ -178,7 +178,6 @@ struct CodeEditor: UIViewRepresentable {
 
         func restyle(_ tv: UITextView, parent p: CodeEditor) {
             let s = tv.text ?? ""
-            let full = NSRange(location: 0, length: (s as NSString).length)
             let para = NSMutableParagraphStyle()
             para.lineSpacing = p.size * (p.lineHeight - 1)
             let base = EditorContainer.font(p.size, monospaced: p.monospaced)
@@ -187,10 +186,11 @@ struct CodeEditor: UIViewRepresentable {
             let attrs: [NSAttributedString.Key: Any] = [.font: base, .foregroundColor: UIColor.label, .paragraphStyle: para]
             let sel = tv.selectedRange
             let st = tv.textStorage
-            st.beginEditing()
+            // Before beginEditing: layout throws in the middle of an edit.
             let region = Highlighter.region(visible: visibleRange(tv), in: s as NSString)
+            st.beginEditing()
             let sub = (s as NSString).substring(with: region)
-            st.setAttributes(attrs, range: region.length == full.length ? full : region)
+            st.setAttributes(attrs, range: region)
             for span in Highlighter(type: p.type, size: p.size, monospaced: p.monospaced).spans(sub) {
                 var r = NSRange(span.range, in: sub); r.location += region.location
                 if let c = span.color { st.addAttribute(.foregroundColor, value: UIColor(c), range: r) }
